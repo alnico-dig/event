@@ -260,6 +260,11 @@
   <span class="ja">参加タイトル一覧</span><span class="en">DIG Game Streams</span>
 </h2>
 <div id="count"></div>
+<div class="search-row">
+  <input type="search" id="list-search" class="list-search" autocomplete="off" enterkeyhint="search"
+    data-ph-ja="ゲーム名・配信者名で検索" data-ph-en="Search by game or streamer"
+    placeholder="ゲーム名・配信者名で検索" aria-label="ゲーム名・配信者名で検索">
+</div>
 <div class="filter-row">
   <div id="date-filter" class="filter">
     <span class="sort-label"><span class="ja">絞り込み</span><span class="en">Filter</span></span>
@@ -306,6 +311,16 @@ const slotsOf = v => String(v == null ? '' : v).split(',').map(s => s.trim()).fi
 let allData = [];
 let currentFilter = 'all';
 let currentSort = 'default';
+let currentQuery = '';   // 正規化済みの検索語
+
+// 検索用の正規化：全角/半角・大小文字（NFKC＋小文字化）、カタカナ→ひらがな、空白除去
+const normalizeForSearch = s => String(s == null ? '' : s)
+  .normalize('NFKC').toLowerCase()
+  .replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60))
+  .replace(/\s+/g, '');
+const searchTextOf = row => normalizeForSearch(
+  [row.Game, row.Streamer, row.TwitchLogin, xHandle(row.X)].join(' ')
+);
 
 const escapeHtml = str => {
   if (str == null) return '';
@@ -362,9 +377,11 @@ function scheduleKey(row) {
 }
 
 function getFilteredData() {
-  if (currentFilter === 'all') return allData;
-  if (currentFilter === 'tbd') return allData.filter(allTBD);
-  return allData.filter(row => streamsOn(row, currentFilter));
+  let data = allData;
+  if (currentFilter === 'tbd') data = data.filter(allTBD);
+  else if (currentFilter !== 'all') data = data.filter(row => streamsOn(row, currentFilter));
+  if (currentQuery) data = data.filter(row => searchTextOf(row).includes(currentQuery));
+  return data;
 }
 
 function getSortedData(data) {
@@ -457,7 +474,9 @@ function renderList(data) {
   if (data.length === 0) {
     const msg = allData.length === 0
       ? bi('まだ応募がありません。第一号になりませんか？', 'No entries yet — be the first!')
-      : bi('この条件に合う参加者はいません。', 'No streamers match this filter.');
+      : currentQuery
+        ? bi('検索に一致するタイトル・配信者はいません。', 'No titles or streamers match your search.')
+        : bi('この条件に合う参加者はいません。', 'No streamers match this filter.');
     list.innerHTML = `<div class="list-loading">${msg}</div>`;
   }
 }
@@ -586,6 +605,30 @@ document.querySelectorAll('#sort-filter button').forEach(btn => {
     applyAndRender();
   });
 });
+
+// 検索：入力のたびに少し待ってから絞り込む（IME変換中も追従）
+const searchInput = document.getElementById('list-search');
+let searchTimer = null;
+searchInput.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    currentQuery = normalizeForSearch(searchInput.value);
+    applyAndRender();
+  }, 150);
+});
+// スマホでEnter（検索）を押したらキーボードを閉じる
+searchInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); searchInput.blur(); }
+});
+// 言語切替に合わせてプレースホルダーを差し替える
+function syncSearchPlaceholder() {
+  const ph = searchInput.dataset[document.documentElement.lang === 'en' ? 'phEn' : 'phJa'];
+  searchInput.placeholder = ph;
+  searchInput.setAttribute('aria-label', ph);
+}
+syncSearchPlaceholder();
+new MutationObserver(syncSearchPlaceholder)
+  .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
 loadList();
 </script>

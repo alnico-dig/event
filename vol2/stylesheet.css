@@ -1033,6 +1033,27 @@ a:hover {
 }
 .retry-btn:hover { background: #dcefff; }
 
+.search-row {
+  display: flex;
+  justify-content: center;
+  margin: 12px 16px 0;
+}
+.list-search {
+  width: 100%;
+  max-width: 420px;
+  padding: 9px 16px;
+  border: 1px solid #ddd;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 16px; /* 16px未満だとiOSで入力時に勝手にズームされる */
+  box-sizing: border-box;
+}
+.list-search:focus {
+  outline: none;
+  border-color: #1f7dff;
+  box-shadow: 0 0 0 3px rgba(31,125,255,0.15);
+}
+
 .filter-row {
   display: flex;
   flex-wrap: wrap;
