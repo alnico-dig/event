@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>#DIGspotlight vol.3 - Schedule</title>
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<meta name="description" content="#DIGspotlight vol.3 配信スケジュール一覧">
+
+<!-- 言語のちらつき防止：スタイル適用前に保存済みの言語を反映（index.html と共有） -->
+<script>try{var l=localStorage.getItem('digspotlight-lang');if(l==='en')document.documentElement.lang='en';}catch(e){}</script>
+
+<!-- 全ページ共通の設定（応募受付中か・GAS URL・公開シートID） -->
+<script src="config.js"></script>
+
+<link rel="stylesheet" href="stylesheet.css">
+<!-- スケジュールグリッドを公開用スプレッドシートのCSVから読むためのパーサー（PUBLIC_SHEET_ID未設定時は未使用） -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+</head>
+
+<body>
+<header class="site-nav">
+  <div class="site-nav-inner">
+    <div class="nav-brand">
+      <a class="nav-logo" href="index.html">#DIGspotlight</a>
+      <button id="lang-toggle" class="lang-toggle" type="button" aria-label="Switch language">EN</button>
+    </div>
+    <nav class="nav-links">
+      <a href="index.html#about"><span class="ja">概要</span><span class="en">About</span></a>
+      <a href="index.html#rules"><span class="ja">ルール</span><span class="en">Rules</span></a>
+      <a href="index.html#notice"><span class="ja">留意事項</span><span class="en">Notes</span></a>
+      <a href="index.html#streams"><span class="ja">参加タイトル一覧</span><span class="en">Titles</span></a>
+      <a href="index.html#assets"><span class="ja">アセット</span><span class="en">Assets</span></a>
+      <a href="schedule.html" aria-current="page"><span class="ja">スケジュール</span><span class="en">Schedule</span></a>
+      <a class="nav-prev" href="../archive/"><span class="ja">アーカイブ</span><span class="en">Archive</span></a>
+    </nav>
+    <div class="nav-actions">
+      <a href="register.html" class="nav-cta"><span class="ja">応募する</span><span class="en">Apply</span></a>
+      <a href="edit.html" class="nav-cta-outline"><span class="ja">編集する</span><span class="en">Edit</span></a>
+    </div>
+  </div>
+</header>
+
+<div class="mini-hero"></div>
+
+<h2 class="section-title">
+  <span class="ja">配信スケジュール</span><span class="en">Stream Schedule</span>
+</h2>
+<p class="schedule-note">
+  <span class="ja">各日・時間帯ごとの配信予定です。だいたいの目安としてご覧ください。</span><br>
+  <span class="en">Planned streams by day and time slot — treat times as rough estimates.</span>
+</p>
+
+<!-- 現在配信中（NowLive）: GAS ?live=1 から取得。配信終わりの Raid 先選び用。
+     開催期間中は「配信タイトルに DIGspotlight を含む配信」だけ GAS が返す。取得できない時は丸ごと非表示 -->
+<div class="nowlive" id="nowlive" hidden>
+  <h3 class="nowlive-title">
+    <span class="live-dot" aria-hidden="true"></span>
+    <span class="ja">現在配信中！</span><span class="en">Live now!</span>
+    <span class="nowlive-count" id="nowlive-count" hidden></span>
+  </h3>
+  <p class="nowlive-hint" id="nowlive-hint" hidden>
+    <span class="ja">📺 で配信のサムネイルを表示、📣 Shoutout ／ 🚀 Raid のコマンドをコピーします（参加者同士の交流にご活用ください）</span>
+    <span class="en">📺 shows a stream preview; 📣 Shoutout / 🚀 Raid copies the command — paste it in your own chat to connect with fellow participants</span>
+  </p>
+  <div class="nowlive-scrollwrap">
+    <div class="nowlive-scroll"><div class="nowlive-list" id="nowlive-list"><!-- JS生成 --></div></div>
+    <div class="nowlive-fade" id="nowlive-fade" hidden></div>
+  </div>
+</div>
+
+<div id="schedule-loading" class="list-loading">Loading…</div>
+<div class="schedule-wrap" id="schedule-wrap" style="display:none;">
+  <div class="schedule-tabs" id="schedule-tabs"><!-- JS生成：モバイル用の日切替タブ --></div>
+  <div class="schedule-grid" id="schedule-grid"><!-- JS生成 --></div>
+  <div id="schedule-tbd"><!-- JS生成：配信日未定セクション --></div>
+</div>
+
+<div class="back-link-row">
+  <a href="index.html#streams" class="back-link"><span class="ja">← 参加タイトル一覧へ戻る</span><span class="en">← Back to the title list</span></a>
+</div>
+
+<footer class="footer">
+  ©2027 <a href="https://www.twitch.tv/alnico_gamenews" target="_blank">alnico</a>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  // GAS_URL / PUBLIC_SHEET_ID / ENTRY_OPEN は config.js で設定（全ページ共通）
+  var GAS_URL = DIG_CONFIG.GAS_URL;
+  // 公開用スプレッドシート（gas_script.js の CONFIG.publicSheetId と同じID、index.htmlと共通）が
+  // 設定済みならグリッド（?list=1相当）はそちらを直CSVで読む。NowLive(?live=1)は引き続きGAS
+  // （Twitchのリアルタイム配信状況が必要なため）。未設定の間はGASにフォールバックする。
+  var PUBLIC_SHEET_ID = DIG_CONFIG.PUBLIC_SHEET_ID;
+  var PUBLIC_SHEET_CSV_URL = PUBLIC_SHEET_ID
+    ? 'https://docs.google.com/spreadsheets/d/' + PUBLIC_SHEET_ID + '/export?format=csv'
+    : '';
+
+  var DAYS = ['Day1', 'Day2', 'Day3'];
+  var DAY_LABELS = [
+    { ja: '6/25(金)', en: 'Fri 6/25' },
+    { ja: '6/26(土)', en: 'Sat 6/26' },
+    { ja: '6/27(日)', en: 'Sun 6/27' }
+  ];
+  // 表示順は 深夜→朝→昼→夜→時間未定。「深夜」は当日0時台〜3時頃（未明）を指す＝各日の最初の枠として扱う
+  // （夜の続き扱いにすると最終日の深夜が開催終了時刻をまたいでしまうため、この並びで統一）
+  // v = シート格納値（'未定' のまま）、ja/en = 表示ラベル
+  var SLOTS = [
+    { v: '深夜', ja: '深夜',     en: 'Late night' },
+    { v: '朝',   ja: '朝',       en: 'Morning' },
+    { v: '昼',   ja: '昼',       en: 'Daytime' },
+    { v: '夜',   ja: '夜',       en: 'Evening' },
+    { v: '未定', ja: '時間未定', en: 'Time TBD' }
+  ];
+
+  // Day1/Day2/Day3 は "夜,深夜" のような "," 区切り複数値
+  var slotsOf = function (v) {
+    return String(v == null ? '' : v).split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+  };
+
+  var esc = function (s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  };
+  var safeUrl = function (u) { return /^https?:\/\//.test(u || '') ? u : '#'; };
+  var bi = function (ja, en) { return '<span class="ja">' + esc(ja) + '</span><span class="en">' + esc(en) + '</span>'; };
+
+  // 並び順：配信者名→ゲーム名（日本語ロケールで比較、大文字小文字は区別しない）
+  var cmp = function (a, b) {
+    return String(a || '').localeCompare(String(b || ''), 'ja', { sensitivity: 'base', numeric: true });
+  };
+
+  // 同じ配信者の複数タイトルを1枚のカードにまとめる（同じ人のカードが縦に何枚も並ぶと読みにくいため）
+  function groupByStreamer(rows) {
+    var map = {}, groups = [];
+    rows.forEach(function (row) {
+      var key = String(row.TwitchLogin || row.TwitchUrl || row.Streamer || '').toLowerCase();
+      if (!map[key]) { map[key] = { head: row, games: [] }; groups.push(map[key]); }
+      map[key].games.push(row);
+    });
+    groups.sort(function (a, b) { return cmp(a.head.Streamer, b.head.Streamer); });
+    groups.forEach(function (g) { g.games.sort(function (a, b) { return cmp(a.Game, b.Game); }); });
+    return groups;
+  }
+
+  function cardHtml(group) {
+    var row = group.head;
+    var icon = safeUrl(row.IconUrl);
+    var twitch = safeUrl(row.TwitchUrl);
+    var games = group.games.map(function (g) {
+      return '<a class="sg-game" href="' + safeUrl(g.SteamUrl) + '" title="' + esc(g.Game) + '" target="_blank" rel="noopener">' + esc(g.Game) + '</a>';
+    }).join('');
+    return '' +
+      '<div class="sg-card">' +
+        '<a class="sg-icon-link" href="' + twitch + '" target="_blank" rel="noopener">' +
+          '<img class="sg-icon" src="' + esc(icon) + '" loading="lazy" ' +
+          'onerror="this.onerror=null;this.src=\'https://placehold.co/36x36?text=%3F\'"></a>' +
+        '<div class="sg-info">' +
+          '<a class="sg-streamer" href="' + twitch + '" target="_blank" rel="noopener">' + esc(row.Streamer) + '</a>' +
+          '<div class="sg-games">' + games + '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function buildGrid(entries) {
+    var html = '';
+    html += '<div class="sg-corner"></div>';
+    DAY_LABELS.forEach(function (d, i) {
+      html += '<div class="sg-head" data-day="' + i + '">' + bi(d.ja, d.en) + '</div>';
+    });
+
+    SLOTS.forEach(function (slot) {
+      // ラベルは内側の span を sticky にして、縦に長い枠でもスクロール中に見えるようにする
+      html += '<div class="sg-slot"><span class="sg-slot-label">' + bi(slot.ja, slot.en) + '</span></div>';
+
+      DAYS.forEach(function (dayKey, i) {
+        var matches = entries.filter(function (row) {
+          return slotsOf(row[dayKey]).indexOf(slot.v) >= 0;
+        });
+        html += '<div class="sg-cell" data-day="' + i + '">' + groupByStreamer(matches).map(cardHtml).join('') + '</div>';
+      });
+    });
+
+    return html;
+  }
+
+  // モバイル（≤640px）用の日切替タブ。デスクトップでは CSS で非表示。
+  function buildTabs() {
+    return DAY_LABELS.map(function (d, i) {
+      return '<button type="button" class="sched-tab" data-day="' + i + '"' +
+        (i === 0 ? ' aria-current="true"' : '') + '>' + bi(d.ja, d.en) + '</button>';
+    }).join('');
+  }
+
+  // タブ押下でグリッドの表示日を切り替える（CSS の .show-N ルールで該当日だけ表示）。
+  // グリッドは display:none のセルがレイアウトから外れるので「ラベル＋1日分」の行に畳まれる。
+  function initScheduleTabs() {
+    var grid = document.getElementById('schedule-grid');
+    var tabs = document.getElementById('schedule-tabs');
+    tabs.innerHTML = buildTabs();
+    grid.classList.add('show-0');
+    tabs.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.sched-tab') : null;
+      if (!btn) return;
+      var day = btn.getAttribute('data-day');
+      grid.classList.remove('show-0', 'show-1', 'show-2');
+      grid.classList.add('show-' + day);
+      Array.prototype.forEach.call(tabs.children, function (c) {
+        if (c === btn) c.setAttribute('aria-current', 'true');
+        else c.removeAttribute('aria-current');
+      });
+    });
+  }
+
+  // 配信日そのものが未定の参加者（明示フラグ、または3日とも何も選んでいない）
+  function isDatesTBD(row) {
+    if (String(row.DatesTBD) === '1') return true;
+    return DAYS.every(function (d) { return slotsOf(row[d]).length === 0; });
+  }
+
+  function buildTBDSection(entries) {
+    var tbd = entries.filter(isDatesTBD);
+    if (!tbd.length) return '';
+    return '' +
+      '<h3 class="tbd-title">' + bi('配信日未定', 'Streaming date TBD') + '</h3>' +
+      '<div class="tbd-list">' + groupByStreamer(tbd).map(cardHtml).join('') + '</div>';
+  }
+
+  // 日付見出し・時間帯ラベルの sticky 位置を固定ナビの実高さに合わせる（モバイルは2〜3段に折り返すため）
+  function syncNavHeight() {
+    var nav = document.querySelector('.site-nav');
+    if (nav) document.documentElement.style.setProperty('--nav-h', nav.offsetHeight + 'px');
+  }
+  syncNavHeight();
+  // フォント読み込み後に折り返し段数が変わることもあるので、ナビ自体のサイズ変化を監視する
+  if (window.ResizeObserver) new ResizeObserver(syncNavHeight).observe(document.querySelector('.site-nav'));
+  else window.addEventListener('resize', syncNavHeight);
+
+  // GAS はしばらくアクセスが無いと休眠し、復帰の初回リクエストが 15〜30 秒かかったり
+  // JSON でなくエラー HTML を返したりする（＝コールドスタート）。json パース失敗も
+  // タイムアウトも「失敗」とみなして、少し待って数回リトライする。
+  function fetchJson(url, timeoutMs) {
+    return Promise.race([
+      fetch(url).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json(); // エラー HTML なら SyntaxError → catch へ
+      }),
+      new Promise(function (_, reject) {
+        setTimeout(function () { reject(new Error('timeout')); }, timeoutMs);
+      })
+    ]);
+  }
+
+  // 視聴者ごとのリロード抑制：直近 CACHE_TTL 以内に取得済みなら sessionStorage の結果を使い
+  // GAS を叩かない。リロード連打しても 1 人あたり GAS ヒットは 90 秒に 1 回まで。
+  var CACHE_TTL = 90 * 1000;
+  function cachedFetchJson(url, key, timeoutMs) {
+    try {
+      var raw = sessionStorage.getItem(key);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && (Date.now() - o.t) < CACHE_TTL) return Promise.resolve(o.d);
+      }
+    } catch (e) {}
+    return fetchJson(url, timeoutMs).then(function (data) {
+      try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: data })); } catch (e) {}
+      return data;
+    });
+  }
+
+  // グリッド用データ取得。公開スプレッドシートのCSVが速い（vol1と同じ方式）ので優先し、
+  // 未設定ならGAS(?list=1)にフォールバックする。戻り値はどちらの経路でも entries 配列。
+  function fetchGridData() {
+    if (PUBLIC_SHEET_CSV_URL) {
+      return fetchJsonOrTextRace(PUBLIC_SHEET_CSV_URL, 15000, /* asText */ true)
+        .then(function (text) {
+          return new Promise(function (resolve, reject) {
+            Papa.parse(text, {
+              header: true,
+              skipEmptyLines: true,
+              complete: function (result) { resolve(result.data); },
+              error: reject
+            });
+          });
+        });
+    }
+    return fetchJson(GAS_URL + '?list=1', 22000).then(function (data) {
+      return (data && Array.isArray(data.entries)) ? data.entries : [];
+    });
+  }
+  function fetchJsonOrTextRace(url, timeoutMs, asText) {
+    return Promise.race([
+      fetch(url).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return asText ? r.text() : r.json();
+      }),
+      new Promise(function (_, reject) {
+        setTimeout(function () { reject(new Error('timeout')); }, timeoutMs);
+      })
+    ]);
+  }
+  function cachedFetchGridData() {
+    var key = 'dig3_sched_list'; // vol2 と混ざらないよう回ごとに別キー
+    try {
+      var raw = sessionStorage.getItem(key);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && (Date.now() - o.t) < CACHE_TTL) return Promise.resolve(o.d);
+      }
+    } catch (e) {}
+    return fetchGridData().then(function (data) {
+      try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: data })); } catch (e) {}
+      return data;
+    });
+  }
+
+  // ---- スケジュール本体 ----
+  function loadSchedule(attempt) {
+    attempt = attempt || 1;
+    var loadingEl = document.getElementById('schedule-loading');
+    loadingEl.style.display = '';
+    loadingEl.textContent = 'Loading…';
+    // 1回目は sessionStorage キャッシュ経由、リトライ時は素の再取得（失敗した相手をもう一度）
+    var get = attempt === 1 ? cachedFetchGridData() : fetchGridData();
+    get
+      .then(function (data) {
+        var entries = Array.isArray(data) ? data : [];
+        document.getElementById('schedule-grid').innerHTML = buildGrid(entries);
+        document.getElementById('schedule-tbd').innerHTML = buildTBDSection(entries);
+        initScheduleTabs();
+        loadingEl.style.display = 'none';
+        document.getElementById('schedule-wrap').style.display = '';
+      })
+      .catch(function (err) {
+        console.error('スケジュールの取得に失敗 (try ' + attempt + '):', err);
+        if (attempt < 4) {
+          setTimeout(function () { loadSchedule(attempt + 1); }, 2500);
+          return;
+        }
+        // 4 回試して駄目 → 手動リトライボタンを出す（取得失敗のまま放置しない）
+        loadingEl.innerHTML =
+          bi('スケジュールを読み込めませんでした。', 'Couldn’t load the schedule.') +
+          ' <button type="button" id="schedule-retry" class="retry-btn">' +
+          bi('再読み込み', 'Retry') + '</button>';
+        document.getElementById('schedule-retry').addEventListener('click', function () {
+          loadSchedule(1);
+        });
+      });
+  }
+  // 応募受付前は読みに行かず案内だけ出す（NowLive も下で止める）
+  if (DIG_CONFIG.ENTRY_OPEN) {
+    loadSchedule();
+  } else {
+    document.getElementById('schedule-loading').innerHTML = bi(
+      '応募受付が始まると、ここに配信スケジュールが表示されます。',
+      'The schedule will appear here once applications open.');
+  }
+
+  // ---- 現在配信中（NowLive）----
+  // 配信終わりに参加者へ Raid する時の一覧。配信者名＋配信タイトルの縦リスト。
+  // 開催期間中は GAS が「タイトルに DIGspotlight を含む配信」だけ返す。
+  var nowliveEl = document.getElementById('nowlive');
+  var nowliveList = document.getElementById('nowlive-list');
+  var nowliveScrollEl = nowliveList.parentNode; // .nowlive-scroll
+  var nowliveCount = document.getElementById('nowlive-count');
+  var nowliveFade = document.getElementById('nowlive-fade');
+  var nowliveHint = document.getElementById('nowlive-hint');
+  var nowliveSettled = false;
+
+  // Twitch の login は英数字とアンダースコアの 2〜25 文字のみ。
+  // NowLive の login は GAS が helix の user_login を返すので基本安全だが、
+  // /shoutout・/raid コマンド文字列を組む前にここでも形式を確認する（チャットへの
+  // 貼り付け時に余計な文字・改行が混じらないための保険）。
+  var LOGIN_RE = /^[a-z0-9_]{2,25}$/;
+
+  // 一番下までスクロールしたら下端フェードを消す（見切れてない行を隠さない）
+  nowliveScrollEl.addEventListener('scroll', function () {
+    nowliveFade.hidden =
+      nowliveScrollEl.scrollTop + nowliveScrollEl.clientHeight >= nowliveScrollEl.scrollHeight - 4;
+  });
+
+  // ---- サムネイル（📺）----
+  // 押した行の下に重ねて出す（行は崩さない）。同時に出すのは 1 枚だけ。
+  // 一覧はスクロール枠（.nowlive-scroll）の中なので、枠に切られないよう外側の
+  // .nowlive-scrollwrap に置いて座標で合わせる。
+  // 画像は押した時だけ読む。?t= は 5 分単位で変わる値＝Twitch 側の更新間隔（約5分）と
+  // 同じ粒度にして、5 分以内の開き直しはブラウザキャッシュで済ませる。
+  var THUMB_RE = /^https:\/\/static-cdn\.jtvnw\.net\/[^\s"'<>]+$/;
+  var peekPop = document.createElement('a');
+  peekPop.className = 'nowlive-peek-pop';
+  peekPop.target = '_blank';
+  peekPop.rel = 'noopener';
+  peekPop.hidden = true;
+  peekPop.innerHTML = '<img alt="">' +
+    '<span class="nowlive-peek-err">' +
+      bi('サムネイルを取得できませんでした', 'Preview unavailable') + '</span>';
+  var peekImg = peekPop.firstChild;
+  peekImg.addEventListener('error', function () { peekPop.classList.add('is-error'); });
+  nowliveScrollEl.parentNode.appendChild(peekPop);
+  var peekBtn = null; // 今サムネを開いている 📺 ボタン
+
+  function closePeek() {
+    if (!peekBtn) return;
+    peekBtn.classList.remove('is-open');
+    peekBtn.setAttribute('aria-expanded', 'false');
+    peekBtn = null;
+    peekPop.hidden = true;
+    peekImg.removeAttribute('src');
+  }
+  function openPeek(btn) {
+    closePeek();
+    var row = btn.closest('.nowlive-row');
+    var wrapRect = nowliveScrollEl.parentNode.getBoundingClientRect();
+    peekPop.style.top = (row.getBoundingClientRect().bottom - wrapRect.top + 4) + 'px';
+    peekPop.href = btn.getAttribute('data-url');
+    peekPop.classList.remove('is-error');
+    peekImg.src = btn.getAttribute('data-thumb') + '?t=' + Math.floor(Date.now() / 300000);
+    peekPop.hidden = false;
+    btn.classList.add('is-open');
+    btn.setAttribute('aria-expanded', 'true');
+    peekBtn = btn;
+  }
+  // 外側タップ・一覧スクロール・画面サイズ変更・Esc で閉じる
+  document.addEventListener('click', function (e) {
+    if (!peekBtn || !e.target.closest) return;
+    if (e.target.closest('.nowlive-peek') || e.target.closest('.nowlive-peek-pop')) return;
+    closePeek();
+  });
+  nowliveScrollEl.addEventListener('scroll', closePeek);
+  window.addEventListener('resize', closePeek);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closePeek();
+  });
+
+  // コマンドコピー（📣 /shoutout・🚀 /raid）とサムネ（📺）。行は増える可能性があるのでイベント委譲。
+  nowliveList.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.nowlive-btn') : null;
+    if (!btn || !nowliveList.contains(btn)) return;
+    if (btn.classList.contains('nowlive-peek')) {
+      if (peekBtn === btn) closePeek(); else openPeek(btn);
+      return;
+    }
+    var cmd = btn.getAttribute('data-cmd') || '';
+    if (!cmd) return;
+    copyText(cmd).then(function (ok) {
+      if (!ok || btn.dataset.reset) return;
+      var orig = btn.textContent;
+      btn.textContent = '✓';
+      btn.classList.add('copied');
+      btn.dataset.reset = '1';
+      setTimeout(function () {
+        btn.textContent = orig;
+        btn.classList.remove('copied');
+        delete btn.dataset.reset;
+      }, 1200);
+    });
+  });
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(
+        function () { return true; },
+        function () { return legacyCopy(text); }
+      );
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  // 注意書きは配信者ゼロでも出して、コマンドコピー機能があることを告知する（公募期間向け）
+  var NOWLIVE_HINT_LIVE = nowliveHint.innerHTML;
+  var NOWLIVE_HINT_EMPTY = bi(
+    '参加者が配信を始めるとここに表示され、📺 でサムネイル表示、📣 Shoutout ／ 🚀 Raid のコマンドをワンクリックでコピーできます',
+    'Participants appear here when they go live — 📺 to preview, copy a 📣 Shoutout / 🚀 Raid command in one click');
+
+  function renderNowLive(live) {
+    closePeek();
+    nowliveEl.hidden = false;
+    nowliveHint.hidden = false;
+    if (!live.length) {
+      nowliveCount.hidden = true;
+      nowliveFade.hidden = true;
+      nowliveHint.innerHTML = NOWLIVE_HINT_EMPTY;
+      nowliveList.innerHTML = '<p class="nowlive-empty">' +
+        bi('現在、配信中の参加者はいません。', 'No participants are streaming right now.') + '</p>';
+      return;
+    }
+    nowliveCount.textContent = '(' + live.length + ')';
+    nowliveCount.hidden = false;
+    nowliveHint.innerHTML = NOWLIVE_HINT_LIVE;
+    nowliveList.innerHTML = live.map(function (s) {
+      var login = String(s.login || '').toLowerCase();
+      var valid = LOGIN_RE.test(login);
+      var url = valid ? 'https://www.twitch.tv/' + login : '#';
+      // 保存アイコンは 300x300。軽量サイズへ差し替え（Twitch CDN のときだけヒット）
+      var icon = String(s.icon || '').replace('-300x300', '-70x70');
+      var img = icon
+        ? '<img class="nowlive-avatar" src="' + esc(icon) + '" alt="" loading="lazy" ' +
+          'onerror="this.onerror=null;this.src=\'https://placehold.co/40x40?text=%3F\'">'
+        : '<span class="nowlive-avatar"></span>';
+      // 名前はチャンネルへのリンク（行全体リンクをやめてコマンドボタンを置けるように）
+      // esc() は & < > " を実体参照化するので、テキストにも属性値にもそのまま使える
+      var name = esc(s.name || login || '');
+      var nameEl = valid
+        ? '<a class="nowlive-rowname" href="' + url + '" target="_blank" rel="noopener">' + name + '</a>'
+        : '<span class="nowlive-rowname">' + name + '</span>';
+      // 2行目は配信タイトルを素のまま（記号除去はしない＝【】が残る等の事故を避ける）。
+      // 1行に収めて末尾を「…」にするのは CSS（.nowlive-rowtitle）
+      var title = String(s.title || '').trim();
+      // サムネ URL は GAS の thumb を優先。古いキャッシュ等で無い時は helix と同じ形式で組み立てる
+      var thumb = THUMB_RE.test(s.thumb || '')
+        ? s.thumb
+        : 'https://static-cdn.jtvnw.net/previews-ttv/live_user_' + login + '-320x180.jpg';
+      // 配信者向けコマンド。login は LOGIN_RE を通っているので data-cmd に安全に埋め込める
+      var actions = valid
+        ? '<span class="nowlive-actions">' +
+            '<button type="button" class="nowlive-btn nowlive-peek" data-thumb="' + esc(thumb) + '" ' +
+              'data-url="' + url + '" aria-expanded="false" title="サムネイルを表示" aria-label="' +
+              name + ' の配信サムネイルを表示">📺</button>' +
+            '<button type="button" class="nowlive-btn" data-cmd="/shoutout ' + login + '" ' +
+              'title="/shoutout ' + login + ' をコピー" aria-label="' +
+              name + ' の shoutout コマンドをコピー">📣</button>' +
+            '<button type="button" class="nowlive-btn" data-cmd="/raid ' + login + '" ' +
+              'title="/raid ' + login + ' をコピー" aria-label="' +
+              name + ' の raid コマンドをコピー">🚀</button>' +
+          '</span>'
+        : '';
+      return '<div class="nowlive-row">' +
+        img +
+        '<span class="nowlive-rowmain">' +
+          nameEl +
+          (title ? '<span class="nowlive-rowtitle">' + esc(title) + '</span>' : '') +
+        '</span>' +
+        actions +
+      '</div>';
+    }).join('');
+    // 中身がスクロール範囲を超えていれば下端のフェードを出す（超えていなければ不要）
+    nowliveScrollEl.scrollTop = 0;
+    nowliveFade.hidden = nowliveScrollEl.scrollHeight <= nowliveScrollEl.clientHeight + 2;
+  }
+
+  // キャッシュヒット時の ?live=1 は 1〜1.5 秒。そこで返れば誰も見ない。
+  // 1.5 秒返らない時（＝GAS コールドスタート等）だけ「確認中…」を出す
+  var nowliveSlowTimer = setTimeout(function () {
+    if (nowliveSettled || !DIG_CONFIG.ENTRY_OPEN) return;
+    nowliveEl.hidden = false;
+    nowliveList.innerHTML = '<p class="nowlive-empty">' + bi('確認中…', 'Checking…') + '</p>';
+  }, 1500);
+
+  // ?live=1 も list と同様にリトライ。3 回試して駄目なら（補助情報なので）パネルを畳む。
+  function loadNowLive(attempt) {
+    attempt = attempt || 1;
+    var get = attempt === 1
+      ? cachedFetchJson(GAS_URL + '?live=1', 'dig3_sched_live', 22000)
+      : fetchJson(GAS_URL + '?live=1', 22000);
+    get
+      .then(function (data) {
+        if (nowliveSettled) return;
+        nowliveSettled = true;
+        clearTimeout(nowliveSlowTimer);
+        renderNowLive((data && Array.isArray(data.live)) ? data.live : []);
+      })
+      .catch(function (err) {
+        if (nowliveSettled) return;
+        console.error('NowLive の取得に失敗 (try ' + attempt + '):', err);
+        if (attempt < 3) {
+          setTimeout(function () { loadNowLive(attempt + 1); }, 2500);
+          return;
+        }
+        nowliveSettled = true;
+        clearTimeout(nowliveSlowTimer);
+        nowliveEl.hidden = true; // スケジュール表示は妨げない
+      });
+  }
+  if (DIG_CONFIG.ENTRY_OPEN) loadNowLive();
+
+  // ---- 言語切替（index.html と同じ方式・localStorage共有） ----
+  (function () {
+    var KEY = 'digspotlight-lang';
+    var btn = document.getElementById('lang-toggle');
+    function apply(lang) {
+      document.documentElement.lang = lang;
+      btn.textContent = lang === 'ja' ? 'EN' : '日本語';
+    }
+    var saved = 'ja';
+    try { saved = localStorage.getItem(KEY) || 'ja'; } catch (e) {}
+    apply(saved);
+    btn.addEventListener('click', function () {
+      var next = document.documentElement.lang === 'ja' ? 'en' : 'ja';
+      apply(next);
+      syncNavHeight(); // 言語でナビの折り返し段数が変わりうる（ResizeObserver 非対応ブラウザ向け）
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+    });
+  })();
+})();
+</script>
+</body>
+</html>

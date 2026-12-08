@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>#DIGspotlight vol.3 - DIG Selection</title>
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<meta name="description" content="配信するゲームに迷ったら。#DIGspotlight vol.3 のおすすめタイトルをジャンル別に紹介 / Not sure what to stream? Picks for #DIGspotlight vol.3, sorted by genre.">
+
+<!-- OGP：画像はトップと共通（ogp.jpg）。タイトル・説明文はこのページ用 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="#DIGspotlight">
+<meta property="og:url" content="https://alnico-dig.github.io/event/vol3/selection.html">
+<meta property="og:title" content="DIG Selection — #DIGspotlight vol.3">
+<meta property="og:description" content="配信するゲームに迷ったら。#DIGspotlight vol.3 のおすすめタイトルをジャンル別に紹介 / Not sure what to stream? Picks for #DIGspotlight vol.3, sorted by genre.">
+<meta property="og:image" content="https://alnico-dig.github.io/event/vol3/ogp.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="#DIGspotlight vol.3 — 2027.06.25–27推したい・気になるゲームを、配信でみんなに届けよう。">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@alnico_ow">
+<meta name="twitter:title" content="DIG Selection — #DIGspotlight vol.3">
+<meta name="twitter:description" content="配信するゲームに迷ったら。#DIGspotlight vol.3 のおすすめタイトルをジャンル別に紹介 / Not sure what to stream? Picks for #DIGspotlight vol.3, sorted by genre.">
+<meta name="twitter:image" content="https://alnico-dig.github.io/event/vol3/ogp.jpg">
+
+<!-- 言語のちらつき防止：スタイル適用前に保存済みの言語を反映（index.html と共有） -->
+<script>try{var l=localStorage.getItem('digspotlight-lang');if(l==='en')document.documentElement.lang='en';}catch(e){}</script>
+
+<!-- 全ページ共通の設定（応募受付前はナビの応募/編集ボタンを無効化） -->
+<script src="config.js"></script>
+
+<link rel="stylesheet" href="stylesheet.css">
+<!-- CSVパーサー（data/selection.csv） -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+</head>
+
+<body>
+<header class="site-nav">
+  <div class="site-nav-inner">
+    <div class="nav-brand">
+      <a class="nav-logo" href="index.html">#DIGspotlight</a>
+      <button id="lang-toggle" class="lang-toggle" type="button" aria-label="Switch language">EN</button>
+    </div>
+    <nav class="nav-links">
+      <a href="index.html#about"><span class="ja">概要</span><span class="en">About</span></a>
+      <a href="index.html#rules"><span class="ja">ルール</span><span class="en">Rules</span></a>
+      <a href="index.html#notice"><span class="ja">留意事項</span><span class="en">Notes</span></a>
+      <a href="index.html#streams"><span class="ja">参加タイトル一覧</span><span class="en">Titles</span></a>
+      <a href="index.html#assets"><span class="ja">アセット</span><span class="en">Assets</span></a>
+      <a href="schedule.html"><span class="ja">スケジュール</span><span class="en">Schedule</span></a>
+      <a class="nav-prev" href="../archive/"><span class="ja">アーカイブ</span><span class="en">Archive</span></a>
+    </nav>
+    <div class="nav-actions">
+      <a href="register.html" class="nav-cta"><span class="ja">応募する</span><span class="en">Apply</span></a>
+      <a href="edit.html" class="nav-cta-outline"><span class="ja">編集する</span><span class="en">Edit</span></a>
+    </div>
+  </div>
+</header>
+
+<div class="mini-hero"></div>
+
+<h2 class="section-title">DIG Selection</h2>
+<p class="selection-note">
+  <span class="ja">どのゲームを配信するか迷ったら、こちらからもどうぞ。<br>紹介文は各ストアページの情報をもとにした要約です。</span>
+  <span class="en">Not sure what to stream? Here are some picks.<br>Descriptions are short summaries based on each Steam store page.</span>
+</p>
+
+<nav class="sel-genre-nav" id="sel-genre-nav" aria-label="Genres"><!-- JS生成：ジャンルへのジャンプ --></nav>
+
+<div id="selection-loading" class="list-loading">Loading…</div>
+<div class="sel-bands" id="sel-bands"><!-- JS生成：ジャンルごとの帯 --></div>
+
+<div class="back-link-row">
+  <a href="index.html#rules" class="back-link"><span class="ja">← 参加ルールへ戻る</span><span class="en">← Back to the rules</span></a>
+</div>
+
+<footer class="footer">
+  ©2027 <a href="https://www.twitch.tv/alnico_gamenews" target="_blank">alnico</a>
+</footer>
+
+<script>
+/* ===== DIG Selection 一覧 =====
+   data/selection.csv（Title,Steam,HeaderImage,Genre,Tags,TagsEn,Summary,SummaryEn）を読み、
+   Genre ごとの帯（PCは折り返しのグリッド・スマホは横スワイプ。切替は CSS 側）に並べる。帯の中は CSV の順番（＝おすすめ順）のまま。
+   - Genre は下の GENRES の ja と同じ文字列を入れる。未知・空欄のジャンルは最後の「その他」帯へ
+   - HeaderImage は任意。空なら AppID から Steam CDN の header.jpg（既定版＝多くは英語）を組み立てる。
+     日本語版ヘッダーがあるゲームと header.jpg が 404 になる新しめのゲーム（実画像はハッシュ入りパス）は
+     日本語ストアページの画像アドレスを HeaderImage に貼る。
+     ※ /apps/<id>/header_japanese.jpg を推測で読むのは不可：古い画像や別ゲームの画像が残っている例がある
+   - Tags / TagsEn は "/" 区切りで、同じ位置のタグが日英で対応する */
+(function () {
+  'use strict';
+
+  // 帯の表示順。CSV の Genre 列はこの ja と同じ文字列にする
+  const GENRES = [
+    { ja: 'アクション',                     en: 'Action',            icon: '🗡️' },
+    { ja: 'ローグライク',                   en: 'Roguelike',         icon: '🎲' },
+    { ja: 'パズル',                         en: 'Puzzle',            icon: '🧩' },
+    { ja: 'ミステリー・ノベル',             en: 'Mystery & Novel',   icon: '🔍' },
+    { ja: '探索アドベンチャー',             en: 'Exploration',       icon: '🗺️' },
+    { ja: 'ホラー',                         en: 'Horror',            icon: '👻' },
+    { ja: 'RPG',                            en: 'RPG',               icon: '⚔️' },
+    { ja: 'ストラテジー・シミュレーション', en: 'Strategy & Sim',    icon: '♟️' },
+    { ja: 'アーケード',                     en: 'Arcade',            icon: '🕹️' },
+  ];
+  const OTHER = { ja: 'その他', en: 'Other', icon: '🎮' };
+
+  const bandsEl = document.getElementById('sel-bands');
+  const navEl = document.getElementById('sel-genre-nav');
+  const loading = document.getElementById('selection-loading');
+
+  const escapeHtml = str => {
+    if (str == null) return '';
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  };
+  const safeUrl = url => /^https?:\/\//.test(url || '') ? url : '#';
+  const bi = (ja, en) => `<span class="ja">${escapeHtml(ja)}</span><span class="en">${escapeHtml(en)}</span>`;
+  const splitTags = v => String(v || '').split('/').map(s => s.trim()).filter(Boolean);
+  const appIdOf = url => (String(url || '').match(/app\/(\d+)/) || [])[1];
+
+  function toItem(row) {
+    const ja = splitTags(row.Tags);
+    const en = splitTags(row.TagsEn);
+    const appId = appIdOf(row.Steam);
+    return {
+      title: row.Title,
+      genre: String(row.Genre || '').trim(),
+      steam: safeUrl(row.Steam),
+      header: row.HeaderImage || (appId ? `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${appId}/header.jpg` : ''),
+      // 日英の数がずれていても落ちないよう、無い側は反対側の表記で埋める
+      tags: Array.from({ length: Math.max(ja.length, en.length) }, (_, i) => ({ ja: ja[i] || en[i], en: en[i] || ja[i] })),
+      summary: row.Summary || '',
+      summaryEn: row.SummaryEn || row.Summary || '',
+    };
+  }
+
+  function cardHtml(it) {
+    const tags = it.tags.map(t => `<span class="sel-tag">${bi(t.ja, t.en)}</span>`).join('');
+    return `
+      <article class="sel-card">
+        <a href="${escapeHtml(it.steam)}" target="_blank" rel="noopener" class="sel-img-link">
+          <img src="${escapeHtml(it.header)}" class="sel-img" loading="lazy" alt=""
+            onerror="this.onerror=null;this.src='https://placehold.co/460x215?text=%23DIGspotlight'">
+        </a>
+        <div class="sel-body">
+          <h4 class="sel-title"><a href="${escapeHtml(it.steam)}" target="_blank" rel="noopener">${escapeHtml(it.title)}</a></h4>
+          ${tags ? `<div class="sel-tags">${tags}</div>` : ''}
+          ${it.summary ? `<p class="sel-summary">${bi(it.summary, it.summaryEn)}</p>` : ''}
+        </div>
+      </article>`;
+  }
+
+  function render(items) {
+    const known = new Set(GENRES.map(g => g.ja));
+    const bands = GENRES.concat(OTHER)
+      .map((g, i) => ({
+        g,
+        id: 'genre-' + (i + 1),
+        list: items.filter(it => g === OTHER ? !known.has(it.genre) : it.genre === g.ja),
+      }))
+      .filter(b => b.list.length);
+
+    navEl.innerHTML = bands.map(b =>
+      `<a href="#${b.id}" class="sel-genre-link">${b.g.icon} ${bi(b.g.ja, b.g.en)}<span class="sel-genre-count">${b.list.length}</span></a>`
+    ).join('');
+
+    bandsEl.innerHTML = bands.map(b => `
+      <section class="sel-band" id="${b.id}">
+        <div class="sel-band-head">
+          <h3 class="sel-band-title">${b.g.icon} ${bi(b.g.ja, b.g.en)}<span class="sel-genre-count">${b.list.length}</span></h3>
+          <a href="#sel-genre-nav" class="sel-band-top" aria-label="Genres">↑<span class="sel-band-top-label"> ${bi('ジャンル一覧', 'Genres')}</span></a>
+        </div>
+        <div class="sel-strip">${b.list.map(cardHtml).join('')}</div>
+      </section>`).join('');
+  }
+
+  // ジャンルへのジャンプ位置を固定ナビの高さ分ずらすため、ナビの実測値を --nav-h に入れる
+  function syncNavHeight() {
+    const nav = document.querySelector('.site-nav');
+    if (nav) document.documentElement.style.setProperty('--nav-h', nav.offsetHeight + 'px');
+  }
+  syncNavHeight();
+  if (window.ResizeObserver) new ResizeObserver(syncNavHeight).observe(document.querySelector('.site-nav'));
+  else window.addEventListener('resize', syncNavHeight);
+
+  Papa.parse('data/selection.csv', {
+    download: true,
+    header: true,
+    skipEmptyLines: true,
+    complete: result => {
+      const items = result.data.filter(d => d.Title && d.Steam).map(toItem);
+      if (!items.length) {
+        loading.innerHTML = bi('読み込みに失敗しました。', 'Failed to load.');
+        return;
+      }
+      loading.style.display = 'none';
+      render(items);
+    },
+    error: err => {
+      console.error('selection.csv の取得に失敗:', err);
+      loading.innerHTML = bi('読み込みに失敗しました。', 'Failed to load.');
+    }
+  });
+
+  // ---- 言語切替（index.html と同じ方式・localStorage共有） ----
+  (function () {
+    const KEY = 'digspotlight-lang';
+    const btn = document.getElementById('lang-toggle');
+    function apply(lang) {
+      document.documentElement.lang = lang;
+      btn.textContent = lang === 'ja' ? 'EN' : '日本語';
+    }
+    let saved = 'ja';
+    try { saved = localStorage.getItem(KEY) || 'ja'; } catch (e) {}
+    apply(saved);
+    btn.addEventListener('click', () => {
+      const next = document.documentElement.lang === 'ja' ? 'en' : 'ja';
+      apply(next);
+      syncNavHeight(); // 言語でナビの折り返し段数が変わりうる（ResizeObserver 非対応ブラウザ向け）
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+    });
+  })();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>#DIGspotlight vol.3</title>
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<meta name="description" content="推したい・気になるゲームを、配信でみんなに届けよう。Twitch配信イベント #DIGspotlight vol.3 / Stream the games you love — or are curious about — and share them with everyone. A Twitch streaming event, #DIGspotlight vol.3">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="#DIGspotlight">
+<meta property="og:url" content="https://alnico-dig.github.io/event/vol3/">
+<meta property="og:title" content="#DIGspotlight vol.3">
+<meta property="og:description" content="推したい・気になるゲームを、配信でみんなに届けよう。Twitch配信イベント #DIGspotlight vol.3 / Stream the games you love — or are curious about — and share them with everyone. A Twitch streaming event, #DIGspotlight vol.3">
+<meta property="og:image" content="https://alnico-dig.github.io/event/vol3/ogp.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="#DIGspotlight vol.3 — 2027.06.25–27推したい・気になるゲームを、配信でみんなに届けよう。">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@alnico_ow">
+<meta name="twitter:title" content="#DIGspotlight vol.3">
+<meta name="twitter:description" content="推したい・気になるゲームを、配信でみんなに届けよう。Twitch配信イベント #DIGspotlight vol.3 / Stream the games you love — or are curious about — and share them with everyone. A Twitch streaming event, #DIGspotlight vol.3">
+<meta name="twitter:image" content="https://alnico-dig.github.io/event/vol3/ogp.jpg">
+
+<!-- 言語のちらつき防止：スタイル適用前に保存済みの言語を反映 -->
+<script>try{var l=localStorage.getItem('digspotlight-lang');if(l==='en')document.documentElement.lang='en';}catch(e){}</script>
+
+<!-- 全ページ共通の設定（応募受付中か・GAS URL・公開シートID） -->
+<script src="config.js"></script>
+
+<link rel="stylesheet" href="stylesheet.css">
+
+<!-- CSVパーサー（参加者一覧の公開用スプレッドシート） -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-SFHVH7WR23"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-SFHVH7WR23', {
+    'anonymize_ip': true
+  });
+</script>
+</head>
+
+<body>
+<a id="top"></a>
+
+<!-- ===== ヘッダーナビ（スティッキー固定） ===== -->
+<header class="site-nav">
+  <div class="site-nav-inner">
+    <div class="nav-brand">
+      <a class="nav-logo" href="#top">#DIGspotlight</a>
+      <button id="lang-toggle" class="lang-toggle" type="button" aria-label="Switch language">EN</button>
+    </div>
+    <nav class="nav-links">
+      <a href="#about"><span class="ja">概要</span><span class="en">About</span></a>
+      <a href="#rules"><span class="ja">ルール</span><span class="en">Rules</span></a>
+      <a href="#notice"><span class="ja">留意事項</span><span class="en">Notes</span></a>
+      <a href="#streams"><span class="ja">参加タイトル一覧</span><span class="en">Titles</span></a>
+      <a href="#assets"><span class="ja">アセット</span><span class="en">Assets</span></a>
+      <a href="schedule.html"><span class="ja">スケジュール</span><span class="en">Schedule</span></a>
+      <a class="nav-prev" href="../archive/"><span class="ja">アーカイブ</span><span class="en">Archive</span></a>
+    </nav>
+    <div class="nav-actions">
+      <a href="register.html" class="nav-cta"><span class="ja">応募する</span><span class="en">Apply</span></a>
+      <a href="edit.html" class="nav-cta-outline"><span class="ja">編集する</span><span class="en">Edit</span></a>
+    </div>
+  </div>
+</header>
+
+<header class="hero">
+  <img src="header.jpg" class="hero-img" alt="#DIGspotlight">
+</header>
+<div class="hero-info">
+  <div class="hero-date">2027.6.25 <span class="hero-time">0:00</span><span class="hero-date-sep">–</span> 6.27 <span class="hero-time">23:00</span><span class="hero-jst">(JST)</span></div>
+  <div class="hero-tagline">
+    <span class="ja"><span class="hero-tagline-part">推したい・気になるゲームを、</span><span class="hero-tagline-part">配信でみんなに届けるTwitchイベント</span></span>
+    <span class="en"><span class="hero-tagline-part">Stream the games you love</span> <span class="hero-tagline-part">— or are curious about —</span> <span class="hero-tagline-part">and share them with everyone on Twitch.</span></span>
+  </div>
+  <div class="hero-organizer">
+    <span class="hero-organizer-item"><span class="ja">主催:アルニコ</span><span class="en">Organizer:alnico</span></span><span class="hero-organizer-item"><span class="hero-organizer-sep">Twitch:</span><a href="https://www.twitch.tv/alnico_gamenews" target="_blank" rel="noopener">alnico_GameNews</a></span><span class="hero-organizer-item"><span class="hero-organizer-sep">X:</span><a href="https://x.com/alnico_ow" target="_blank" rel="noopener">@alnico_ow</a></span>
+  </div>
+  <div class="hero-cta-row">
+    <a href="register.html" class="hero-cta-primary"><span class="ja">応募する</span><span class="en">Apply</span></a>
+    <a href="#streams" class="hero-cta-secondary"><span class="ja">参加タイトル一覧</span><span class="en">View Titles</span></a>
+  </div>
+  <div id="hero-count" class="hero-count entry-open-only"></div>
+  <div class="entry-closed-note entry-closed-only">
+    <span class="ja">📢 応募受付は後日開始します。開始時は主催者のXでお知らせします。</span>
+    <span class="en">📢 Applications will open later — we'll announce it on the organizer's X.</span>
+  </div>
+</div>
+
+<!-- ===== 概要 ===== -->
+<section id="about" class="about-section">
+  <h2 class="section-title">#DIGspotlight vol.3</h2>
+  <div class="about-card">
+    <h3 class="about-card-title">
+      <span class="ja">イベント概要</span><span class="en">Event Overview</span>
+    </h3>
+    <p class="summary">
+      <span class="ja">「#DIGspotlight」は、推したい・気になるSteamゲームを<br>それぞれのチャンネルからみんなに届ける配信イベントです。<br>初見プレイ、RTA、好きなゲームの布教など、配信スタイルは自由。<br>視聴する方には、新しいゲームやデベロッパー、配信者との出会いの機会に。<br>いつもの配信に、少しだけ特別なスポットライトを。</span>
+      <span class="en">#DIGspotlight is a streaming event where you share Steam games you love — or are curious about —<br>with everyone, right from your own channel.<br>Blind playthroughs, speedruns, or spreading the love for a favorite — stream it your way.<br>And for viewers, it's a chance to discover new games, developers, and streamers.<br>Give your usual stream a little extra spotlight.</span>
+    </p>
+
+    <div class="event-info">
+      <div>📅 <span class="ja">期間: 6月25日~27日(JST)</span><span class="en">Jun 25–27, 2027 (JST)</span></div>
+      <div>📍 <span class="ja">配信: Twitch</span><span class="en">Streaming on Twitch</span></div>
+      <div>🏷️ <span class="ja">Steamサマーセール期間中!</span><span class="en">During the Steam Summer Sale</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 参加ルール ===== -->
+<section id="rules" class="rules">
+  <h2><span class="ja">参加ルール</span><span class="en">Rules</span></h2>
+
+  <ul class="ja">
+    <li>
+      期間中にご自身のTwitchチャンネルでゲームを配信してください。
+    </li>
+    <li>
+      推したい・気になるゲームの中から、Steamレビュー1000件以下を目安に選んでください。<br>
+      <small>
+        ※<strong>配信で使用している言語のレビュー数</strong>でOKです。1000件を超える場合もお気軽にご相談ください<br>
+        🔎 ゲームを探す：<a href="https://kenbogames.com/steamdatabase/" target="_blank">J-STEAM DB</a>(by kenbo様) / <a href="selection.html">DIG Selection</a>
+      </small>
+    </li>
+    <li>
+      配信するゲームおよびプラットフォームのガイドライン・利用規約を遵守してください。
+    </li>
+    <li>
+      配信タイトルにゲーム名および「#DIGspotlight」を入れてください。
+      <small>※イベント外の配信をされる際は「#DIGspotlight」を外してください</small>
+    </li>
+    <li>
+      レイドは可能な限りイベント参加者へお願いします。
+      <small>※受ける側のレイド受付設定は任意です / レイドには<a href="schedule.html">スケジュールページ</a>をご活用ください</small>
+    </li>
+    <li>
+      ご面倒をおかけしますが、ゲームごとに個別に応募をお願いします。
+      <small>
+        ※少人数・数年がかりで作られた作品も多く、開発者ご本人が見に来られることもあります<br>
+        応募でも配信タイトルでも「○○他」とまとめず、作品へのリスペクトをお願いします
+      </small>
+    </li>
+    <li>
+      強制ではありませんが、配信中は当サイトをピン留めして企画に参加していることをお知らせください。
+    </li>
+  </ul>
+
+  <ul class="en">
+    <li>
+      Stream a game on your Twitch channel during the event period.
+    </li>
+    <li>
+      Pick a game you love or are curious about — as a guideline, one with 1,000 or fewer Steam reviews.<br>
+      <small>
+        *Only <strong>reviews in your streaming language</strong> count. Over 1,000? Feel free to ask us.<br>
+        🔎 Find games: <a href="https://kenbogames.com/steamdatabase/" target="_blank">J-STEAM DB</a> (by kenbo) / <a href="selection.html">DIG Selection</a>
+      </small>
+    </li>
+    <li>
+      Please follow the guidelines and terms of service for the game and platform you're streaming on.
+    </li>
+    <li>
+      Include the game title and "#DIGspotlight" in your stream title.
+      <small>*If you keep streaming after the event, please remove "#DIGspotlight" from the title</small>
+    </li>
+    <li>
+      Please raid other participants whenever possible.
+      <small>*Whether you accept raids is up to you / Check the <a href="schedule.html">schedule page</a> to find raid targets</small>
+    </li>
+    <li>
+      Sorry for the hassle, but please submit a separate application for each game.
+      <small>*Many of these games were made solo or over years, and the developer themselves may come see this. Please don't lump titles together as "this and others" in your entry or your stream title — treat each one with the respect it deserves</small>
+    </li>
+    <li>
+      Not required, but pinning this site during your stream helps show you're part of the event.
+    </li>
+  </ul>
+
+  <div class="cta-row">
+    <a href="register.html" class="cta"><span class="ja">応募する</span><span class="en">Apply</span></a>
+    <a href="edit.html" class="cta-outline"><span class="ja">編集する</span><span class="en">Edit / Remove</span></a>
+  </div>
+  <div class="entry-closed-note entry-closed-only">
+    <span class="ja">応募受付は後日開始します。開始時は主催者のXでお知らせします。</span>
+    <span class="en">Applications will open later — we'll announce it on the organizer's X.</span>
+  </div>
+</section>
+
+<!-- ===== 注意事項（ルールから独立） ===== -->
+<section id="notice" class="rules">
+  <h2><span class="ja">留意事項</span><span class="en">Notes</span></h2>
+
+  <div class="notice-group">
+    <h3 class="notice-group-title ja">応募関連</h3>
+    <h3 class="notice-group-title en">Applying</h3>
+    <ul class="ja">
+      <li>主催者との面識は必要ありませんので、自由にご応募ください。</li>
+      <li>他の参加者の方と配信するゲームが重複してもOKです。</li>
+      <li>応募は即時反映されますので、開催期間終了まで応募は可能です。</li>
+    </ul>
+    <ul class="en">
+      <li>You don't need to be acquainted with the organizer — feel free to apply.</li>
+      <li>It's fine if your game overlaps with another streamer's.</li>
+      <li>Entries go live immediately, and applications stay open until the event ends.</li>
+    </ul>
+  </div>
+
+  <div class="notice-group">
+    <h3 class="notice-group-title ja">配信関連</h3>
+    <h3 class="notice-group-title en">Streaming</h3>
+    <ul class="ja">
+      <li>移植作品など、Steamに対象のゲームがあれば配信は実機でもOKです。</li>
+      <li>他配信プラットフォームとの同時配信(YouTubeなど)はOKです。</li>
+      <li>
+        ゲームごとに配信を分ける必要はありません。
+        <small>※配信するゲームのタイトルを一度に全て入れていただく、配信中に配信タイトルを変えていただくのはOKです</small>
+      </li>
+      <li>
+        開催中は主催者が一部配信をミラーさせていただきます。
+        <small>※もし他の参加者の方の配信をミラーする際は、必ずその参加者の方の許可を得てください</small>
+      </li>
+      <li>成人指定のゲームなど、配信を見るために同意ボタンを押す必要があるゲームを応募された場合<br>それを同意なく映す事が出来ないためミラー対象から外させていただく場合がございます。</li>
+    </ul>
+    <ul class="en">
+      <li>Streaming on the original hardware (e.g. for console ports) is fine, as long as the game is also on Steam.</li>
+      <li>Simulcasting on other platforms (e.g. YouTube) is fine.</li>
+      <li>
+        No need to split your stream by game.
+        <small>*Feel free to list all your games in the title at once, or change your stream title mid-broadcast</small>
+      </li>
+      <li>
+        The organizer may mirror some streams during the event.
+        <small>*If you mirror another participant's stream yourself, please get their permission first</small>
+      </li>
+      <li>Games that require clicking through an age/content warning to view (e.g. mature-rated titles) may be excluded from mirroring, since we can't display that content without agreeing to the warning ourselves.</li>
+    </ul>
+  </div>
+
+  <div class="notice-group">
+    <h3 class="notice-group-title ja">その他</h3>
+    <h3 class="notice-group-title en">Other</h3>
+    <ul class="ja">
+      <li>本イベントは非営利で運営しており、主催者のチャンネルで得た収益は動物保護施設へ寄付しています。</li>
+      <li>
+        告知や配信用素材として、アセットにあるものは自由にご利用いただいてOKです。
+        <small>※加工していただいてもOKですが、虚偽の日付に改変するなどはおやめください</small>
+      </li>
+      <li>その他、不明点があれば主催者のXまたはTwitchのウィスパー機能にてご相談ください。</li>
+    </ul>
+    <ul class="en">
+      <li>This event is run on a non-profit basis — any revenue from the organizer's own channel is donated to animal shelters.</li>
+      <li>
+        Feel free to use anything in the assets section for announcements or stream graphics.
+        <small>*Edits are welcome, but please don't alter dates to something false</small>
+      </li>
+      <li>For any other questions, feel free to reach out via the organizer's X or Twitch whispers.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== 参加者・ゲーム一覧 ===== -->
+<h2 class="section-title" id="streams">
+  <span class="ja">参加タイトル一覧</span><span class="en">DIG Game Streams</span>
+</h2>
+<div id="count"></div>
+<div class="search-row entry-open-only">
+  <input type="search" id="list-search" class="list-search" autocomplete="off" enterkeyhint="search"
+    data-ph-ja="ゲーム名・配信者名で検索" data-ph-en="Search by game or streamer"
+    placeholder="ゲーム名・配信者名で検索" aria-label="ゲーム名・配信者名で検索">
+</div>
+<div class="filter-row entry-open-only">
+  <div id="date-filter" class="filter">
+    <span class="sort-label"><span class="ja">絞り込み</span><span class="en">Filter</span></span>
+    <button data-day="all" class="active">ALL</button>
+    <button data-day="day1">6/25</button>
+    <button data-day="day2">6/26</button>
+    <button data-day="day3">6/27</button>
+    <button data-day="tbd"><span class="ja">未定</span><span class="en">TBD</span></button>
+  </div>
+  <div id="sort-filter" class="filter sort-filter">
+    <span class="sort-label"><span class="ja">並び順</span><span class="en">Sort</span></span>
+    <button data-sort="default" class="active"><span class="ja">配信予定順</span><span class="en">Schedule</span></button>
+    <button data-sort="title"><span class="ja">タイトル</span><span class="en">Title</span></button>
+    <button data-sort="streamer"><span class="ja">配信者</span><span class="en">Streamer</span></button>
+  </div>
+</div>
+<div id="list-loading">Loading…</div>
+<div id="list"></div>
+<script>
+/* ===== #streams：参加者一覧 ===== */
+// GAS_URL / PUBLIC_SHEET_ID / ENTRY_OPEN は config.js で設定（全ページ共通）
+const GAS_URL = DIG_CONFIG.GAS_URL;
+// 公開用スプレッドシート（gas_script.js の CONFIG.publicSheetId と同じID）が設定済みなら
+// そちらを直CSVエクスポートで読む（vol1と同じ方式・GASのdoGet/内部リダイレクトを経由しないため速く安定）。
+// 未設定（空文字）の間はGAS(?list=1)にフォールバックする。セットアップ手順はgas_script.js冒頭参照
+const PUBLIC_SHEET_ID = DIG_CONFIG.PUBLIC_SHEET_ID;
+const PUBLIC_SHEET_CSV_URL = PUBLIC_SHEET_ID
+  ? 'https://docs.google.com/spreadsheets/d/' + PUBLIC_SHEET_ID + '/export?format=csv'
+  : '';
+
+const DAYS = ['Day1', 'Day2', 'Day3'];
+const DAY_LABELS = [
+  { ja: '6/25(金)', en: 'Fri 6/25' },
+  { ja: '6/26(土)', en: 'Sat 6/26' },
+  { ja: '6/27(日)', en: 'Sun 6/27' }
+];
+// 「深夜」は当日0時台〜3時頃（未明）＝各日の最初の枠として扱う（開催最終日の深夜が開催終了時刻をまたがないための整理）
+const SLOT_RANK = { '深夜': 0, '朝': 1, '昼': 2, '夜': 3, '未定': 4, '': 4 };
+const SLOT_EN = { '深夜': 'Late night', '朝': 'Morning', '昼': 'Daytime', '夜': 'Evening', '未定': 'Time TBD' };
+const SLOT_JA = { '未定': '時間未定' }; // '朝'〜'深夜' はそのまま表示
+
+// Day1/Day2/Day3 は "夜,深夜" のような "," 区切り複数値（空 = その日は配信しない）
+const slotsOf = v => String(v == null ? '' : v).split(',').map(s => s.trim()).filter(Boolean);
+
+let allData = [];
+let currentFilter = 'all';
+let currentSort = 'default';
+let currentQuery = '';   // 正規化済みの検索語
+
+// 検索用の正規化：全角/半角・大小文字（NFKC＋小文字化）、カタカナ→ひらがな、空白除去
+const normalizeForSearch = s => String(s == null ? '' : s)
+  .normalize('NFKC').toLowerCase()
+  .replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60))
+  .replace(/\s+/g, '');
+const searchTextOf = row => normalizeForSearch(
+  [row.Game, row.Streamer, row.TwitchLogin, xHandle(row.X)].join(' ')
+);
+
+const escapeHtml = str => {
+  if (str == null) return '';
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+};
+const safeUrl = url => /^https?:\/\//.test(url || '') ? url : '#';
+const bi = (ja, en) => `<span class="ja">${escapeHtml(ja)}</span><span class="en">${escapeHtml(en)}</span>`;
+const biHtml = (ja, en) => `<span class="ja">${ja}</span><span class="en">${en}</span>`;
+
+// row.X は URL / "@handle" / "handle" のどれでも来うるので表示用ハンドルに正規化
+function xHandle(x) {
+  if (!x) return '';
+  let h = String(x).trim().replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//i, '');
+  h = h.replace(/^@/, '').split(/[/?]/)[0];
+  return h ? '@' + h : '';
+}
+
+// その参加者がその日に配信予定を入れているか（時間帯が1つ以上あれば true。「時間未定」も含む）
+const streamsOn = (row, dayKey) => {
+  const v = row[dayKey === 'day1' ? 'Day1' : dayKey === 'day2' ? 'Day2' : 'Day3'];
+  return slotsOf(v).length > 0;
+};
+// 配信日そのものが未定（明示フラグ、または3日とも何も選んでいない）
+const allTBD = row =>
+  String(row.DatesTBD) === '1' || DAYS.every(d => slotsOf(row[d]).length === 0);
+
+// 配信予定を日付ごとの小さなチップ（タグ）にして表示（詰め込み文よりスキャンしやすくする）
+function scheduleChips(row) {
+  if (allTBD(row)) {
+    return {
+      ja: '<span class="chip chip-tbd">配信予定：未定</span>',
+      en: '<span class="chip chip-tbd">Schedule: TBD</span>'
+    };
+  }
+  const ja = [], en = [];
+  DAYS.forEach((d, i) => {
+    slotsOf(row[d]).forEach(s => {
+      ja.push(`<span class="chip">${escapeHtml(DAY_LABELS[i].ja)} ${escapeHtml(SLOT_JA[s] || s)}</span>`);
+      en.push(`<span class="chip">${escapeHtml(DAY_LABELS[i].en)} ${escapeHtml(SLOT_EN[s] || s)}</span>`);
+    });
+  });
+  return { ja: ja.join(''), en: en.join('') };
+}
+
+// 「配信予定順」用のソートキー（早い枠ほど小さい・未定は最後）
+function scheduleKey(row) {
+  let best = 9999;
+  DAYS.forEach((d, i) => {
+    slotsOf(row[d]).forEach(s => {
+      best = Math.min(best, i * 10 + (SLOT_RANK[s] ?? 4));
+    });
+  });
+  return best;
+}
+
+function getFilteredData() {
+  let data = allData;
+  if (currentFilter === 'tbd') data = data.filter(allTBD);
+  else if (currentFilter !== 'all') data = data.filter(row => streamsOn(row, currentFilter));
+  if (currentQuery) data = data.filter(row => searchTextOf(row).includes(currentQuery));
+  return data;
+}
+
+function getSortedData(data) {
+  const copy = [...data];
+  if (currentSort === 'title') {
+    return copy.sort((a, b) => String(a.Game).localeCompare(String(b.Game), 'ja'));
+  }
+  if (currentSort === 'streamer') {
+    return copy.sort((a, b) => String(a.Streamer).localeCompare(String(b.Streamer), 'ja'));
+  }
+  // default: 配信予定順 → 同点は配信者名
+  return copy.sort((a, b) =>
+    scheduleKey(a) - scheduleKey(b) ||
+    String(a.Streamer).localeCompare(String(b.Streamer), 'ja')
+  );
+}
+
+const X_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
+
+function cardHtml(row) {
+  const icon = safeUrl(row.IconUrl);
+  const twitch = safeUrl(row.TwitchUrl);
+  const steam = safeUrl(row.SteamUrl);
+  const header = row.HeaderImage || (row.AppId ? `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${row.AppId}/header.jpg` : '');
+  const chips = scheduleChips(row);
+  const handle = xHandle(row.X);
+
+  return `
+    <div class="left">
+      <a href="${twitch}" target="_blank" rel="noopener">
+        <img class="icon" src="${escapeHtml(icon)}" loading="lazy"
+          onerror="this.onerror=null;this.src='https://placehold.co/56x56?text=%3F'">
+      </a>
+      <div class="info">
+        <div class="row streamer"><span class="row-icon">🎙️</span><a href="${twitch}" target="_blank" rel="noopener">${escapeHtml(row.Streamer)}</a></div>
+        ${handle ? `<div class="row x-row"><span class="row-icon">${X_SVG}</span><a href="${safeUrl(row.X)}" target="_blank" rel="noopener">${escapeHtml(handle)}</a></div>` : ''}
+        <div class="row game"><span class="row-icon">🎮</span><a href="${steam}" target="_blank" rel="noopener">${escapeHtml(row.Game)}</a></div>
+        <div class="row schedule">
+          <span class="row-icon">📅</span>
+          <div class="schedule-chips">${biHtml(chips.ja, chips.en)}</div>
+        </div>
+        ${row.Comment ? `<div class="meta note">💬 ${escapeHtml(row.Comment)}</div>` : ''}
+      </div>
+    </div>
+    ${header ? `
+      <a href="${steam}" target="_blank" rel="noopener">
+        <img src="${escapeHtml(header)}" class="game-img" loading="lazy"
+          onerror="this.onerror=null;this.src='https://placehold.co/460x215?text=%23DIGspotlight'">
+      </a>` : ''}
+  `;
+}
+
+function renderList(data) {
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+
+  const titles = new Set(data.map(r => String(r.Game || '').trim()).filter(Boolean)).size;
+  const streamers = new Set(data.map(r => String(r.TwitchLogin || r.Streamer || '').trim()).filter(Boolean)).size;
+  document.getElementById('count').innerHTML =
+    bi(`${titles}タイトル ・ ${streamers}人`, `${titles} titles · ${streamers} streamers`);
+
+  data.forEach(row => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = cardHtml(row);
+    list.appendChild(card);
+  });
+
+  // コメントが2行を超えるカードだけ「もっと見る」で開閉できるようにする
+  list.querySelectorAll('.meta.note').forEach(note => {
+    note.classList.add('clamped');
+    if (note.scrollHeight - note.clientHeight <= 1) { note.classList.remove('clamped'); return; }
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'note-toggle';
+    btn.innerHTML = bi('もっと見る', 'Show more');
+    note.after(btn);
+
+    const toggle = () => {
+      const open = note.closest('.card').classList.toggle('note-open');
+      btn.innerHTML = open ? bi('閉じる', 'Show less') : bi('もっと見る', 'Show more');
+    };
+    btn.addEventListener('click', toggle);
+    note.addEventListener('click', () => {
+      if (!note.closest('.card').classList.contains('note-open')) toggle();
+    });
+  });
+
+  if (data.length === 0) {
+    const msg = allData.length === 0
+      ? bi('まだ応募がありません。第一号になりませんか？', 'No entries yet — be the first!')
+      : currentQuery
+        ? bi('検索に一致するタイトル・配信者はいません。', 'No titles or streamers match your search.')
+        : bi('この条件に合う参加者はいません。', 'No streamers match this filter.');
+    list.innerHTML = `<div class="list-loading">${msg}</div>`;
+  }
+}
+
+function applyAndRender() {
+  renderList(getSortedData(getFilteredData()));
+}
+
+const listLoading = document.getElementById('list-loading');
+
+// 一覧より下にあるアンカー（#selection 等）で開かれた時の位置補正。読み込み中に
+// ユーザーが自分でスクロールしていたら邪魔しない
+let userScrolled = false;
+['wheel', 'touchmove', 'keydown'].forEach(ev =>
+  addEventListener(ev, () => { userScrolled = true; }, { once: true, passive: true }));
+function realignHash() {
+  if (userScrolled || location.hash !== '#selection') return;
+  const el = document.getElementById('selection');
+  if (el) el.scrollIntoView();
+}
+
+// 公開スプレッドシートのCSVは直接エクスポートなので基本速い（vol1と同じ）。
+// GASフォールバック時はコールドスタートで数秒〜数十秒かかったりJSONでなくエラーHTMLを
+// 返したりする。どちらの経路でもタイムアウト・パース失敗は「失敗」とみなし少し待ってリトライする。
+function fetchWithTimeout(url, timeoutMs) {
+  return Promise.race([
+    fetch(url),
+    new Promise((_, reject) => {
+      setTimeout(() => reject(new Error('timeout')), timeoutMs);
+    })
+  ]);
+}
+
+function fetchListData() {
+  if (PUBLIC_SHEET_CSV_URL) {
+    return fetchWithTimeout(PUBLIC_SHEET_CSV_URL, 15000)
+      .then(res => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then(text => new Promise((resolve, reject) => {
+        Papa.parse(text, {
+          header: true,
+          skipEmptyLines: true,
+          complete: result => resolve(result.data),
+          error: reject
+        });
+      }));
+  }
+  return fetchWithTimeout(GAS_URL + '?list=1', 22000)
+    .then(res => {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(json => json.entries || []);
+}
+
+const LIST_CACHE_TTL = 90 * 1000;
+function cachedFetchListData() {
+  // 同じドメインの vol2 と混ざらないよう回ごとに別キー（sessionStorage はオリジン単位で共有される）
+  const key = 'dig3_index_list';
+  try {
+    const raw = sessionStorage.getItem(key);
+    if (raw) {
+      const o = JSON.parse(raw);
+      if (o && (Date.now() - o.t) < LIST_CACHE_TTL) return Promise.resolve(o.d);
+    }
+  } catch (e) {}
+  return fetchListData().then(data => {
+    try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: data })); } catch (e) {}
+    return data;
+  });
+}
+
+function loadList(attempt) {
+  attempt = attempt || 1;
+  const get = attempt === 1 ? cachedFetchListData() : fetchListData();
+  get
+    .then(rows => {
+      allData = (rows || []).filter(r => r && String(r.Game || '').trim() !== '');
+      listLoading.style.display = 'none';
+      applyAndRender();
+      // index.html#selection で開かれた場合、ブラウザは一覧の描画前にジャンプするので
+      // 一覧の分だけ下にずれる。描画後に一度だけ合わせ直す
+      realignHash();
+
+      const heroCount = document.getElementById('hero-count');
+      if (heroCount && allData.length) {
+        const titles = new Set(allData.map(r => String(r.Game || '').trim()).filter(Boolean)).size;
+        const streamers = new Set(allData.map(r => String(r.TwitchLogin || r.Streamer || '').trim()).filter(Boolean)).size;
+        heroCount.innerHTML = bi(
+          `🔥 現在 ${titles}タイトル、${streamers}名が参加中！`,
+          `🔥 ${titles} titles · ${streamers} streamers joined so far!`
+        );
+      }
+    })
+    .catch(err => {
+      console.error('一覧の取得に失敗 (try ' + attempt + '):', err);
+      if (attempt < 4) {
+        setTimeout(() => loadList(attempt + 1), 2500);
+        return;
+      }
+      listLoading.style.display = '';
+      listLoading.innerHTML = bi('一覧の読み込みに失敗しました。', 'Failed to load the list.') +
+        ' <button type="button" id="list-retry" class="retry-btn">' + bi('再読み込み', 'Retry') + '</button>';
+      const retryBtn = document.getElementById('list-retry');
+      if (retryBtn) retryBtn.addEventListener('click', () => {
+        listLoading.textContent = 'Loading…';
+        loadList(1);
+      });
+    });
+}
+
+document.querySelectorAll('#date-filter button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#date-filter button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.day;
+    applyAndRender();
+  });
+});
+document.querySelectorAll('#sort-filter button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#sort-filter button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentSort = btn.dataset.sort;
+    applyAndRender();
+  });
+});
+
+// 検索：入力のたびに少し待ってから絞り込む（IME変換中も追従）
+const searchInput = document.getElementById('list-search');
+let searchTimer = null;
+searchInput.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    currentQuery = normalizeForSearch(searchInput.value);
+    applyAndRender();
+  }, 150);
+});
+// スマホでEnter（検索）を押したらキーボードを閉じる
+searchInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); searchInput.blur(); }
+});
+// 言語切替に合わせてプレースホルダーを差し替える
+function syncSearchPlaceholder() {
+  const ph = searchInput.dataset[document.documentElement.lang === 'en' ? 'phEn' : 'phJa'];
+  searchInput.placeholder = ph;
+  searchInput.setAttribute('aria-label', ph);
+}
+syncSearchPlaceholder();
+new MutationObserver(syncSearchPlaceholder)
+  .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
+// 応募受付前は読みに行かず案内だけ出す（GAS・公開シートが未設定でもエラーにしない）
+if (DIG_CONFIG.ENTRY_OPEN) {
+  loadList();
+} else {
+  listLoading.innerHTML = bi('応募受付が始まると、ここに参加タイトルが表示されます。',
+    'Titles will appear here once applications open.');
+}
+</script>
+
+<!-- ===== DIG Selection：一覧は selection.html に独立。ここは入口のみ
+     （#selection は外部に貼られた旧リンク index.html#selection の着地点として残す） ===== -->
+<h2 class="section-title" id="selection">DIG Selection</h2>
+<p class="selection-note">
+  <span class="ja">どのゲームを配信するか迷ったら、こちらからもどうぞ。</span>
+  <span class="en">Not sure what to stream? Here are some picks.</span>
+</p>
+<div class="selection-entry">
+  <a href="selection.html" class="event-share-link">🎮 <span class="ja">DIG Selection を見る</span><span class="en">Browse DIG Selection</span></a>
+</div>
+
+<section class="assets" id="assets">
+  <h3 class="assets-title"><span class="ja">アセット</span><span class="en">DIG Stream Assets</span></h3>
+  <div class="banner-note">
+    <span class="ja">ご自由にお使いください</span>
+    <span class="en">Free to use anywhere</span>
+  </div>
+  <div class="banner-grid">
+    <div class="banner-card">
+      <div class="banner-img-wrap">
+        <img src="dig_banner_wide.jpg" class="banner" loading="lazy" alt="#DIGspotlight vol.3 banner (wide)">
+      </div>
+      <div class="banner-label"><span class="ja">横長</span><span class="en">Wide</span></div>
+      <a href="dig_banner_wide.jpg" download class="download-btn">
+        <span class="ja">ダウンロード</span><span class="en">Download</span>
+      </a>
+    </div>
+    <div class="banner-card">
+      <div class="banner-img-wrap">
+        <img src="dig_banner_4x3.jpg" class="banner" loading="lazy" alt="#DIGspotlight vol.3 banner (4:3)">
+      </div>
+      <div class="banner-label"><span class="ja">4:3</span><span class="en">4:3</span></div>
+      <a href="dig_banner_4x3.jpg" download class="download-btn">
+        <span class="ja">ダウンロード</span><span class="en">Download</span>
+      </a>
+    </div>
+    <div class="banner-card">
+      <div class="banner-img-wrap">
+        <img src="dig_banner_transparent.png" class="banner banner-transparent" loading="lazy" alt="#DIGspotlight vol.3 banner (transparent)">
+      </div>
+      <div class="banner-label"><span class="ja">透過（加工用）</span><span class="en">Transparent</span></div>
+      <a href="dig_banner_transparent.png" download class="download-btn">
+        <span class="ja">ダウンロード</span><span class="en">Download</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<div class="event-share">
+  <a class="event-share-link" id="event-share-link" href="#" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+    <span class="ja">このイベントをシェア</span><span class="en">Share this event</span>
+  </a>
+</div>
+
+<footer class="footer">
+  ©2027 <a href="https://www.twitch.tv/alnico_gamenews" target="_blank">alnico</a>
+</footer>
+
+<script>
+/* ===== 言語切替（html[lang] を切り替えるだけ。CSSで .ja / .en を出し分け） ===== */
+(function () {
+  const KEY = 'digspotlight-lang';
+  const btn = document.getElementById('lang-toggle');
+
+  function apply(lang) {
+    document.documentElement.lang = lang;
+    btn.textContent = lang === 'ja' ? 'EN' : '日本語';
+  }
+
+  let saved = 'ja';
+  try { saved = localStorage.getItem(KEY) || 'ja'; } catch (e) {}
+  apply(saved);
+
+  btn.addEventListener('click', function () {
+    const next = document.documentElement.lang === 'ja' ? 'en' : 'ja';
+    apply(next);
+    try { localStorage.setItem(KEY, next); } catch (e) {}
+  });
+})();
+
+/* ===== イベント全体のシェア（X）。カードは vol3 トップの OGP（ogp.jpg）。 ===== */
+(function () {
+  const link = document.getElementById('event-share-link');
+  if (!link) return;
+  const EVENT_URL = 'https://alnico-dig.github.io/event/vol3/';
+  link.addEventListener('click', function () {
+    const en = document.documentElement.lang === 'en';
+    const text = en
+      ? 'Stream the games you love — or are curious about — and share them with everyone. #DIGspotlight vol.3, a Twitch streaming event, Jun 25–27.'
+      : '推したい・気になるゲームを、配信でみんなに届けよう。Twitch配信イベント #DIGspotlight vol.3、6/25~27 開催！';
+    this.href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) +
+      '&url=' + encodeURIComponent(EVENT_URL);
+  });
+})();
+</script>
+
+</body>
+</html>

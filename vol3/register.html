@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>#DIGspotlight vol.3 - 応募する / Apply</title>
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<meta name="robots" content="noindex">
+
+<!-- 言語のちらつき防止：スタイル適用前に保存済みの言語を反映（index.html と共有） -->
+<script>try{var l=localStorage.getItem('digspotlight-lang');if(l==='en')document.documentElement.lang='en';}catch(e){}</script>
+
+<!-- 全ページ共通の設定（応募受付中か・GAS URL・公開シートID） -->
+<script src="config.js"></script>
+
+<link rel="stylesheet" href="stylesheet.css">
+<style>
+/* ===== register.html 専用スタイル ===== */
+.reg-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+.reg-topbar-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+}
+
+.reg-wrap {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 8px 20px 80px;
+}
+
+/* 日英の並記ブロックは行単位で切り替える（余白のズレ防止） */
+.field-hint > .ja,
+.field-hint > .en,
+.done-note > .ja,
+.done-note > .en { display: block; }
+
+.login-box {
+  max-width: 480px;
+  margin: 40px auto;
+  background: white;
+  border-radius: 16px;
+  padding: 36px 28px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+  text-align: center;
+  border: 1px solid #eee;
+}
+.login-box p {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.7;
+  margin-bottom: 24px;
+}
+.twitch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 28px;
+  background: #9147ff;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(145,71,255,0.35);
+  transition: 0.2s;
+  text-decoration: none;
+}
+.twitch-btn:hover {
+  background: #7d3be0;
+  transform: translateY(-2px);
+  opacity: 1;
+}
+.twitch-btn svg { flex-shrink: 0; }
+
+/* ユーザーバッジ（OAuth 取得内容） */
+.reg-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #eaf3ff;
+  border: 1px solid #cfe6ff;
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin-bottom: 24px;
+}
+.reg-user img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #ddd;
+  flex-shrink: 0;
+}
+.reg-user .name { font-weight: 700; color: #1f5fbf; font-size: 15px; }
+.reg-user .sub  { font-size: 12px; color: #6b93c9; }
+
+/* フォーム部品 */
+.field { margin-bottom: 22px; }
+.field > label.field-label {
+  display: block;
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 6px;
+  color: #333;
+}
+.field-label .req {
+  color: #e0245e;
+  font-size: 12px;
+  margin-left: 4px;
+}
+.field-label .opt {
+  color: #aaa;
+  font-size: 12px;
+  font-weight: 500;
+  margin-left: 4px;
+}
+.field-hint {
+  font-size: 12px;
+  color: #999;
+  margin: 4px 0 0;
+  line-height: 1.5;
+}
+.field input[type="text"],
+.field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  background: #fff;
+}
+.field input[type="text"]:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: #1f7dff;
+  box-shadow: 0 0 0 3px rgba(31,125,255,0.12);
+}
+.field textarea { resize: vertical; min-height: 64px; }
+.char-count {
+  font-size: 12px;
+  color: #aaa;
+  text-align: right;
+  margin-top: 4px;
+}
+.char-count.near { color: #e0245e; }
+.field.invalid input[type="text"],
+.field.invalid textarea { border-color: #e0245e; }
+.field-error {
+  display: none;
+  color: #e0245e;
+  font-size: 12px;
+  margin-top: 4px;
+}
+.field.invalid .field-error { display: block; }
+
+/* ゲーム検索 */
+.game-search { position: relative; }
+.suggest-list {
+  position: absolute;
+  z-index: 20;
+  left: 0; right: 0;
+  top: calc(100% + 4px);
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  max-height: 320px;
+  overflow-y: auto;
+  display: none;
+}
+.suggest-list.open { display: block; }
+.suggest-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.suggest-item:hover,
+.suggest-item.active { background: #eaf3ff; }
+.suggest-item img {
+  width: 92px;
+  height: 34px;
+  object-fit: cover;
+  border-radius: 4px;
+  background: #eee;
+  flex-shrink: 0;
+}
+.suggest-item .t {
+  font-size: 13px;
+  color: #333;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.suggest-empty {
+  padding: 10px;
+  font-size: 12px;
+  color: #999;
+  text-align: center;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  color: #1f7dff;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0;
+  margin-top: 6px;
+  text-decoration: underline;
+}
+
+/* 選択済みゲームのプレビュー */
+.game-preview {
+  display: none;
+  margin-top: 10px;
+  border: 1px solid #cfe6ff;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f6fafd;
+}
+.game-preview.show { display: block; }
+.game-preview img {
+  width: 100%;
+  aspect-ratio: 460 / 215;
+  object-fit: cover;
+  display: block;
+  background: #cfe6ff;
+}
+.game-preview .gp-body {
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.game-preview .gp-name { font-weight: 700; font-size: 14px; }
+.game-preview .gp-appid { font-size: 11px; color: #999; }
+
+/* 配信予定日時グリッド */
+.time-grid {
+  display: grid;
+  grid-template-columns: 78px repeat(5, 1fr);
+  gap: 4px;
+  font-size: 12px;
+}
+.time-grid .tg-head {
+  text-align: center;
+  font-weight: 700;
+  color: #1f7dff;
+  padding: 4px 2px;
+  line-height: 1.3;
+}
+.time-grid .tg-day {
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  font-size: 11px;
+  color: #555;
+  padding: 0 4px;
+  line-height: 1.2;
+}
+.time-grid label.tg-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 2px;
+  border: 1px solid #e2e2e2;
+  border-radius: 8px;
+  cursor: pointer;
+  background: #fff;
+  transition: 0.12s;
+  user-select: none;
+}
+.time-grid label.tg-cell:hover { border-color: #7dbfff; }
+.time-grid input[type="checkbox"] { display: none; }
+.time-grid label.tg-cell span { color: #cfcfcf; font-size: 13px; line-height: 1; }
+.time-grid label.tg-cell:has(input:checked) {
+  background: #1f7dff;
+  border-color: #1f7dff;
+}
+.time-grid label.tg-cell:has(input:checked) span { color: #fff; }
+.time-grid.is-disabled { opacity: 0.4; pointer-events: none; }
+
+/* 「配信日はまだ決まっていない」チェック */
+.tg-datestbd {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #ddd;
+  font-size: 13px;
+  color: #444;
+  cursor: pointer;
+  line-height: 1.5;
+}
+.tg-datestbd input { margin-top: 2px; flex-shrink: 0; }
+
+.submit-btn {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #fff;
+  background: linear-gradient(135deg, #1f7dff, #5fc3ff);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(31,125,255,0.3);
+  transition: 0.2s;
+}
+.submit-btn:hover:not(:disabled) { transform: translateY(-2px); opacity: 0.92; }
+.submit-btn:disabled { opacity: 0.5; cursor: default; }
+
+.form-note {
+  font-size: 12px;
+  color: #999;
+  text-align: center;
+  margin-top: 12px;
+  line-height: 1.6;
+}
+
+.back-row { text-align: center; margin-top: 20px; }
+.back-row a { font-size: 13px; color: #aaa; }
+
+.done-box {
+  max-width: 480px;
+  margin: 40px auto;
+  background: white;
+  border-radius: 16px;
+  padding: 36px 28px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+  text-align: center;
+  border: 1px solid #eee;
+}
+.done-box .check {
+  font-size: 40px;
+  color: #1f7dff;
+}
+.done-box p { font-size: 14px; color: #555; line-height: 1.8; }
+
+.done-title { font-size: 16px; margin: 4px 0 2px; }
+.done-updated {
+  display: inline-block;
+  font-size: 12px;
+  color: #1f7dff;
+  background: #eaf3ff;
+  border-radius: 999px;
+  padding: 3px 12px;
+  margin-bottom: 14px;
+}
+.done-updated[hidden] { display: none; }
+
+.done-card {
+  text-align: left;
+  border: 1px solid #cfe6ff;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f6fafd;
+  margin: 8px 0 18px;
+}
+.done-card img {
+  width: 100%;
+  aspect-ratio: 460 / 215;
+  object-fit: cover;
+  display: block;
+  background: #cfe6ff;
+}
+.done-card-body { padding: 12px 14px; }
+.done-game-name {
+  font-weight: 700;
+  font-size: 15px;
+  color: #1f5fbf;
+  display: inline-block;
+}
+.done-dev { font-size: 12px; color: #999; margin-top: 2px; }
+.done-sched { font-size: 13px; color: #555; margin-top: 8px; }
+.done-comment {
+  font-size: 13px;
+  color: #666;
+  margin-top: 4px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.done-note { font-size: 12px; color: #999; margin: 0 0 16px; line-height: 1.6; }
+.done-actions { display: flex; flex-direction: column; gap: 10px; }
+.done-view-site {
+  display: block;
+  padding: 12px;
+  border: 2px solid #1f7dff;
+  border-radius: 12px;
+  color: #1f7dff;
+  font-weight: bold;
+  font-size: 14px;
+  text-decoration: none;
+}
+.done-view-site:hover { background: #eaf3ff; text-decoration: none; opacity: 1; }
+
+.done-share-x {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #000;
+  color: #fff;
+  font-weight: bold;
+  font-size: 14px;
+  text-decoration: none;
+}
+.done-share-x:hover { background: #222; text-decoration: none; opacity: 1; }
+.done-share-x svg { width: 16px; height: 16px; fill: currentColor; }
+
+@media (max-width: 520px) {
+  .time-grid { grid-template-columns: 62px repeat(5, 1fr); font-size: 11px; }
+  .time-grid .tg-day { font-size: 10px; }
+  .reg-wrap { padding: 8px 14px 80px; }
+}
+</style>
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-SFHVH7WR23"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-SFHVH7WR23', { 'anonymize_ip': true });
+</script>
+</head>
+
+<body>
+<header class="reg-topbar">
+  <div class="reg-topbar-inner">
+    <a class="nav-logo" href="index.html">#DIGspotlight</a>
+    <button id="lang-toggle" class="lang-toggle" type="button" aria-label="Switch language">EN</button>
+  </div>
+</header>
+
+<div class="mini-hero"></div>
+
+<h2 class="section-title">
+  <span class="ja">応募する — #DIGspotlight vol.3</span>
+  <span class="en">Apply — #DIGspotlight vol.3</span>
+</h2>
+
+<div class="reg-wrap">
+
+  <!-- ===== 応募受付前（config.js の ENTRY_OPEN=false） ===== -->
+  <div id="view-closed" style="display:none;">
+    <div class="login-box">
+      <p>
+        <span class="ja">応募受付は後日開始します。<br>開始時は主催者の<a href="https://x.com/alnico_ow" target="_blank" rel="noopener">X</a>でお知らせします。</span>
+        <span class="en">Applications will open later.<br>We'll announce it on the organizer's <a href="https://x.com/alnico_ow" target="_blank" rel="noopener">X</a>.</span>
+      </p>
+    </div>
+    <div class="back-row">
+      <a href="index.html"><span class="ja">← トップページへ戻る</span><span class="en">← Back to top</span></a>
+    </div>
+  </div>
+
+  <!-- ===== ログイン前 ===== -->
+  <div id="view-login" style="display:none;">
+    <div class="login-box">
+      <p>
+        <span class="ja">配信するTwitchアカウントでログインしてください。</span>
+        <span class="en">Log in with the Twitch account you'll be streaming from.</span>
+      </p>
+      <button id="btn-login" class="twitch-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+          <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/>
+        </svg>
+        <span class="ja">Twitchでログイン</span><span class="en">Log in with Twitch</span>
+      </button>
+      <p style="margin-top:20px;font-size:12px;color:#bbb;">
+        <span class="ja">イベント用のアカウント登録を省略し<br>なりすましの防止やチャンネルURL記入の手間などを省くためのものです。<br>Twitch上で公開されているアカウント情報の確認にのみ使用し<br>それ以外の情報が取得されることはありませんのでご安心ください。</span>
+        <span class="en">This lets you skip creating a separate account for the event,<br>and helps prevent impersonation while saving you the hassle of typing in your channel URL.<br>It only uses information already public on your Twitch profile and does not give us access to anything else.</span>
+      </p>
+    </div>
+    <div class="back-row">
+      <a href="index.html"><span class="ja">← トップページへ戻る</span><span class="en">← Back to top</span></a>
+    </div>
+  </div>
+
+  <!-- ===== ローディング ===== -->
+  <div id="view-loading" style="display:none;">
+    <div id="list-loading">Loading…</div>
+  </div>
+
+  <!-- ===== フォーム ===== -->
+  <div id="view-form" style="display:none;">
+
+    <div class="reg-user">
+      <img id="u-icon" src="" alt="">
+      <div>
+        <div class="name" id="u-name"></div>
+        <div class="sub" id="u-login"></div>
+      </div>
+    </div>
+
+    <form id="reg-form" novalidate>
+
+      <!-- 名前 -->
+      <div class="field" id="f-name">
+        <label class="field-label" for="in-name">
+          <span class="ja">配信者名</span><span class="en">Name</span>
+          <span class="req"><span class="ja">必須</span><span class="en">Required</span></span>
+        </label>
+        <p class="field-hint">
+          <span class="ja">サイトに表示される名前です。Twitch表示名を初期値にしています(変更可)。</span>
+          <span class="en">Shown on the site. Pre-filled with your Twitch display name — you can change it.</span>
+        </p>
+        <input type="text" id="in-name" maxlength="60" autocomplete="off">
+        <div class="field-error">
+          <span class="ja">名前を入力してください。</span><span class="en">Please enter a name.</span>
+        </div>
+      </div>
+
+      <!-- ゲーム -->
+      <div class="field" id="f-game">
+        <label class="field-label" for="in-game">
+          <span class="ja">配信するゲーム</span><span class="en">Game</span>
+          <span class="req"><span class="ja">必須</span><span class="en">Required</span></span>
+        </label>
+        <p class="field-hint">
+          <span class="ja">ルール: Steamレビュー1000件以下が目安です（配信で使用している言語のレビュー数でOK）。<br>ゲーム名で検索して候補から選ぶか、SteamストアページのURLをそのまま貼り付けてください。<br>どのゲームを配信するか迷ったら、<a href="selection.html" target="_blank" rel="noopener">DIG Selection</a>からもどうぞ。</span>
+          <span class="en">Rule: as a guideline, 1,000 or fewer Steam reviews (only reviews in your streaming language count).<br>Search by name and pick from the list, or just paste the game's Steam store URL.<br>Not sure what to stream? Check out <a href="selection.html" target="_blank" rel="noopener">DIG Selection</a>.</span>
+        </p>
+
+        <div class="game-search">
+          <input type="text" id="in-game" autocomplete="off"
+            placeholder="Search by name / paste Steam URL">
+          <div class="suggest-list" id="suggest-list"></div>
+        </div>
+
+        <div class="game-preview" id="game-preview">
+          <img id="gp-img" src="" alt="">
+          <div class="gp-body">
+            <div>
+              <div class="gp-name" id="gp-name"></div>
+              <div class="gp-appid" id="gp-appid"></div>
+            </div>
+            <button type="button" class="link-btn" id="gp-clear" style="margin-top:0;">
+              <span class="ja">変更</span><span class="en">Change</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="field-error">
+          <span class="ja">ゲームを候補から選ぶか、有効なSteamストアページのURLを貼り付けてください。</span>
+          <span class="en">Pick a game from the list, or paste a valid Steam store page URL.</span>
+        </div>
+      </div>
+
+      <!-- 配信予定日時 -->
+      <div class="field" id="f-time">
+        <label class="field-label">
+          <span class="ja">配信予定</span><span class="en">Planned schedule</span>
+          <span class="req"><span class="ja">必須</span><span class="en">Required</span></span>
+        </label>
+        <p class="field-hint">
+          <span class="ja">配信をする日と時間帯にチェックを入れてください。(複数可・だいたいでOK)<br>日程が未定の場合は配信日未定にチェックしてください。時間はすべて日本時間(JST)です。</span>
+          <span class="en">Check the days and time slots you plan to stream (multiple OK, rough is fine). <br>If your dates aren't set, just check the box below instead. All times are Japan time (JST / UTC+9).</span>
+        </p>
+        <div class="time-grid" id="time-grid"><!-- JS生成 --></div>
+        <label class="tg-datestbd" for="chk-dates-tbd">
+          <input type="checkbox" id="chk-dates-tbd">
+          <span>
+            <span class="ja">配信日未定(開催期間中のどこかで配信予定)</span>
+            <span class="en">My streaming date isn't decided yet (planning to stream sometime during the event)</span>
+          </span>
+        </label>
+        <div class="field-error">
+          <span class="ja">配信する日時を1つ以上選ぶか、配信日未定にチェックしてください。</span>
+          <span class="en">Pick at least one day and time slot, or check "My streaming date isn't decided yet".</span>
+        </div>
+      </div>
+
+      <!-- 一言コメント -->
+      <div class="field" id="f-comment">
+        <label class="field-label" for="in-comment">
+          <span class="ja">一言コメント</span><span class="en">Comment</span>
+          <span class="opt"><span class="ja">任意</span><span class="en">optional</span></span>
+        </label>
+        <p class="field-hint">
+          <span class="ja">意気込みやゲームの紹介など。(サイトに表示されます) 日本語・英語どちらでもOK、両方書いても大丈夫です。</span>
+          <span class="en">A note about your pick, your enthusiasm, etc. Shown on the site. Japanese and/or English are both fine — feel free to write both.</span>
+        </p>
+        <textarea id="in-comment" maxlength="300"></textarea>
+        <div class="char-count"><span id="cc-comment">0</span> / 300</div>
+      </div>
+
+      <!-- X -->
+      <div class="field" id="f-x">
+        <label class="field-label" for="in-x">
+          X (Twitter)
+          <span class="opt"><span class="ja">任意</span><span class="en">optional</span></span>
+        </label>
+        <p class="field-hint">
+          <span class="ja">@ユーザー名 または プロフィールURLを入力してください。</span>
+          <span class="en">Enter your @handle or profile URL.</span>
+        </p>
+        <input type="text" id="in-x" maxlength="120" autocomplete="off" placeholder="@yourname">
+      </div>
+
+      <button type="submit" class="submit-btn" id="btn-submit">
+        <span class="ja">応募する</span><span class="en">Submit</span>
+      </button>
+      <p class="form-note">
+        <span class="ja">応募後、すぐサイトに反映されます。内容はあとから <a href="edit.html">編集ページ</a> で変更できます。</span>
+        <span class="en">It goes live on the site right after you apply. You can change it later from the <a href="edit.html">edit page</a>.</span>
+      </p>
+    </form>
+
+    <div class="back-row">
+      <a href="index.html"><span class="ja">← トップページへ戻る</span><span class="en">← Back to top</span></a>
+    </div>
+  </div>
+
+  <!-- ===== 完了 ===== -->
+  <div id="view-done" style="display:none;">
+    <div class="done-box">
+      <div class="check">✓</div>
+      <h3 class="done-title">
+        <span class="ja">応募を受け付けました！</span><span class="en">Entry received!</span>
+      </h3>
+      <div class="done-updated" id="done-updated" hidden>
+        <span class="ja">既存の応募を更新しました！</span><span class="en">Updated your existing entry!</span>
+      </div>
+
+      <div class="done-card">
+        <img id="done-img" src="" alt="">
+        <div class="done-card-body">
+          <a id="done-game-link" href="#" target="_blank" rel="noopener" class="done-game-name"></a>
+          <div class="done-dev" id="done-dev"></div>
+          <div class="done-sched" id="done-sched"></div>
+          <div class="done-comment" id="done-comment"></div>
+        </div>
+      </div>
+
+      <p class="done-note">
+        <span class="ja">応募後、すぐサイトに反映されます。<br>内容はあとから <a href="edit.html">編集ページ</a> で変更・削除できます。</span>
+        <span class="en">It's live on the site now.<br>You can change or remove it anytime from the <a href="edit.html">edit page</a>.</span>
+      </p>
+
+      <div class="done-actions">
+        <button type="button" class="submit-btn" id="btn-again">
+          <span class="ja">別のゲームを応募する</span><span class="en">Submit another game</span>
+        </button>
+        <a class="done-view-site" id="done-view-site" href="index.html#streams">
+          <span class="ja">サイトで確認する</span><span class="en">View on the site</span>
+        </a>
+        <a class="done-share-x" id="done-share-x" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          <span class="ja">シェアする</span><span class="en">Share</span>
+        </a>
+      </div>
+      <div class="back-row">
+        <a href="index.html"><span class="ja">トップページへ</span><span class="en">Back to top</span></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== エラー ===== -->
+  <div id="view-error" style="display:none;">
+    <div class="done-box">
+      <p id="error-msg">
+        <span class="ja">送信に失敗しました。時間をおいて再度お試しください。</span>
+        <span class="en">Something went wrong. Please try again in a bit.</span>
+      </p>
+      <button type="button" class="submit-btn" id="btn-retry" style="margin-top:8px;">
+        <span class="ja">フォームに戻る</span><span class="en">Back to the form</span>
+      </button>
+      <div class="back-row">
+        <a href="index.html"><span class="ja">トップページへ</span><span class="en">Back to top</span></a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer class="footer">
+  ©2027 <a href="https://www.twitch.tv/alnico_gamenews" target="_blank">alnico</a>
+</footer>
+
+<script>
+/* ============================================================
+   #DIGspotlight vol.3 — 応募フォーム (register.html)
+   ------------------------------------------------------------
+   ■ 必要な外部設定
+   - Twitch Developer Console の OAuth Redirect URLs に
+     REDIRECT_URI を追加すること（edit.html とは別URL）
+   - GAS_URL は config.js で設定（第3回用の新しい Web アプリ URL）
+     （GAS 未デプロイのうちは DEV_MOCK = true でフロントの動作確認が可能）
+   - 応募受付前（config.js の ENTRY_OPEN=false）は view-closed を出すだけ
+
+   ■ ゲーム検索（GET・シンプルリクエストなのでプリフライトなし）
+     GAS_URL + "?q=<term>" → { items: [ { id, name, tiny_image }, ... ] }
+     GAS が Steam storesearch をサーバ側で叩いて中継する（ブラウザからは CORS で直接不可）
+
+   ■ 応募送信（GAS doPost へ POST・Content-Type: text/plain でプリフライト回避）
+   {
+     action: "register",
+     token:  "<Twitch アクセストークン>",   // ← GASが検証し、本人情報はサーバ側で再取得する
+     name:   "<配信者名>",
+     appId:  "<Steam App ID>",               // 数値文字列
+     steamUrl: "<ストアページURL>",
+     gameName: "<検索/URLで得たゲーム名（GAS側で appdetails により正規化）>",
+     headerImage: "<推定ヘッダー画像URL（GAS側で appdetails により上書き）>",
+     schedule: { day1:["夜","深夜"], day2:[], day3:[] },  // 各日で選んだ時間帯の配列（'未定'=時間未定）
+     datesTBD: false,                                     // true なら「配信日はまだ決まっていない」
+     comment: "<一言コメント>",
+     x: "<X ハンドル or URL>"
+   }
+   GAS 側の責務:
+   - token 検証 → login / display_name / profile_image_url を取得（クライアント値は信用しない）
+   - appId から appdetails を取得し gameName / headerImage / 開発者名 を確定
+   - LockService.getScriptLock() で直列化し、twitch+appId をキーに upsert
+   - レスポンス: { ok: true, game: "<確定ゲーム名>" } / { error: "..." }
+
+   → GAS 側の実装は vol3/gas_script.js を参照
+   ============================================================ */
+
+(function () {
+  'use strict';
+
+  // ---- 設定 -------------------------------------------------
+  var TWITCH_CLIENT_ID = 'kp13odpytkan0tqo6xmgj5509h4104';
+  var REDIRECT_URI     = 'https://alnico-dig.github.io/event/vol3/register.html';
+  // 第3回用 GAS Web アプリ（config.js で設定）
+  var GAS_URL          = DIG_CONFIG.GAS_URL;
+  // GAS 未デプロイの間フロントだけ検証したいときは true（送信を擬似的に成功させる）
+  var DEV_MOCK         = false;
+
+  var TOKEN_KEY = 'dig_twitch_token';           // edit.html と共有
+  var DAYS = ['day1', 'day2', 'day3'];          // シートの列キー（固定）
+  var DAY_LABELS = [                             // 表示用（開催日 = 2027/6/25-27）
+    { ja: '6/25(金)', en: 'Fri 6/25' },
+    { ja: '6/26(土)', en: 'Sat 6/26' },
+    { ja: '6/27(日)', en: 'Sun 6/27' }
+  ];
+  // v = シート格納値（'未定' のまま）、ja/en = 表示ラベル。複数選択可（チェックボックス）
+  // 表示順は 深夜→朝→昼→夜→時間未定。「深夜」は当日0時台〜3時頃（未明）を指す＝各日の最初の枠として扱う
+  // （夜の続き扱いにすると最終日の深夜が開催終了時刻をまたいでしまうため、この並びで統一）
+  var SLOTS = [
+    { v: '深夜', ja: '深夜',     en: 'Late night' },
+    { v: '朝',   ja: '朝',       en: 'Morning' },
+    { v: '昼',   ja: '昼',       en: 'Daytime' },
+    { v: '夜',   ja: '夜',       en: 'Evening' },
+    { v: '未定', ja: '時間未定', en: 'Time TBD' }
+  ];
+
+  // ---- DOM ヘルパー ---------------------------------------
+  var $ = function (id) { return document.getElementById(id); };
+  function showView(id) {
+    ['closed', 'login', 'loading', 'form', 'done', 'error'].forEach(function (v) {
+      $('view-' + v).style.display = (v === id) ? '' : 'none';
+    });
+  }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  // 日英を並記（CSS の html[lang] で一方だけ表示）
+  function bi(ja, en) {
+    return '<span class="ja">' + esc(ja) + '</span><span class="en">' + esc(en) + '</span>';
+  }
+  function slotEn(v) {
+    for (var i = 0; i < SLOTS.length; i++) { if (SLOTS[i].v === v) return SLOTS[i].en; }
+    return v;
+  }
+  function slotJa(v) {
+    for (var i = 0; i < SLOTS.length; i++) { if (SLOTS[i].v === v) return SLOTS[i].ja; }
+    return v;
+  }
+
+  // ---- 選択中のゲーム状態 --------------------------------
+  var selectedGame = null; // { appId, name, steamUrl, headerImage }
+
+  function steamHeaderUrl(appId) {
+    return 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' + appId + '/header.jpg';
+  }
+  function parseAppId(url) {
+    var s = String(url || '');
+    var m = s.match(/store\.steampowered\.com\/app\/(\d+)/i)
+         || s.match(/steampowered\.com\/agecheck\/app\/(\d+)/i)
+         || s.match(/steamcommunity\.com\/app\/(\d+)/i);
+    return m ? m[1] : null;
+  }
+  function parseSteamName(url) {
+    // /app/1145360/Hades/ → "Hades"（暫定表示用。正規名は GAS が appdetails で確定）
+    var m = String(url || '').match(/\/app\/\d+\/([^/?#]+)/);
+    if (!m) return '';
+    try { return decodeURIComponent(m[1]).replace(/[_+]/g, ' ').trim(); } catch (e) { return ''; }
+  }
+
+  function setSelectedGame(g) {
+    selectedGame = g;
+    if (g) {
+      $('gp-img').src = g.headerImage;
+      $('gp-img').onerror = function () {
+        this.onerror = null;
+        this.src = 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + g.appId + '/header.jpg';
+      };
+      $('gp-name').textContent = g.name || ('App ' + g.appId);
+      $('gp-appid').textContent = 'Steam App ID: ' + g.appId;
+      $('game-preview').classList.add('show');
+      $('in-game').value = g.name || ('App ' + g.appId);
+      clearError('f-game');
+      refreshGameInfo(g);
+    } else {
+      $('game-preview').classList.remove('show');
+    }
+  }
+
+  // 暫定の名前（URL由来）・推定画像URL（新しめのアプリだと 404）を GAS 経由で
+  // Steam の正式値に差し替える。取れなければ暫定表示のまま（送信時に GAS 側で再取得される）。
+  function refreshGameInfo(g) {
+    if (DEV_MOCK) return;
+    fetch(GAS_URL + '?app=' + encodeURIComponent(g.appId))
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (selectedGame !== g || !res || !res.game) return; // 別のゲームに選び直された
+        g.name = res.game;
+        $('gp-name').textContent = res.game;
+        $('in-game').value = res.game;
+        if (res.header) {
+          g.headerImage = res.header;
+          $('gp-img').onerror = null;
+          $('gp-img').src = res.header;
+        }
+      })
+      .catch(function () {});
+  }
+
+  // 入力文字列が「Steam の URL っぽい」か（名前検索と貼り付けを1つの欄で見分ける）
+  function looksLikeUrl(s) {
+    return /^https?:\/\//i.test(s) || /steam(?:powered|community)\.com/i.test(s);
+  }
+
+  // ---- Steam 検索（オートコンプリート） -----------------
+  var suggestBox = $('suggest-list');
+  var searchTimer = null;
+  var lastTerm = '';
+
+  function closeSuggest() { suggestBox.classList.remove('open'); suggestBox.innerHTML = ''; }
+
+  function renderSuggest(list) {
+    if (!list.length) {
+      suggestBox.innerHTML = '<div class="suggest-empty">' +
+        bi('候補が見つかりません。Steam ストアページの URL を貼り付けてください。',
+           'No matches. Paste the game’s Steam store URL instead.') + '</div>';
+      suggestBox.classList.add('open');
+      return;
+    }
+    suggestBox.innerHTML = list.map(function (it) {
+      return '<div class="suggest-item" data-appid="' + esc(it.id) + '" data-name="' + esc(it.name) + '">' +
+        '<img src="' + esc(it.tiny_image || '') + '" alt="" onerror="this.style.visibility=\'hidden\'">' +
+        '<span class="t">' + esc(it.name) + '</span></div>';
+    }).join('');
+    suggestBox.classList.add('open');
+    Array.prototype.forEach.call(suggestBox.querySelectorAll('.suggest-item'), function (el) {
+      el.addEventListener('click', function () {
+        var appId = el.getAttribute('data-appid');
+        var name = el.getAttribute('data-name');
+        setSelectedGame({
+          appId: appId,
+          name: name,
+          steamUrl: 'https://store.steampowered.com/app/' + appId + '/',
+          headerImage: steamHeaderUrl(appId)
+        });
+        closeSuggest();
+      });
+    });
+  }
+
+  function doSearch(term) {
+    // Steam storesearch はブラウザから直接叩けない（CORS 不許可）ので GAS 経由で中継する。
+    // GET のシンプルリクエストなのでプリフライトは発生しない。
+    var url = GAS_URL + '?q=' + encodeURIComponent(term);
+    fetch(url)
+      .then(function (r) { return r.json(); })
+      .then(function (json) {
+        if (term !== lastTerm) return; // 古いレスポンスは破棄
+        var items = (json && json.items) ? json.items.slice(0, 8) : [];
+        renderSuggest(items);
+      })
+      .catch(function () {
+        if (term !== lastTerm) return;
+        suggestBox.innerHTML = '<div class="suggest-empty">' +
+          bi('検索できませんでした。SteamストアページのURLを貼り付けてください。',
+             'Search failed. Paste the game’s Steam store URL instead.') + '</div>';
+        suggestBox.classList.add('open');
+      });
+  }
+
+  // ゲーム欄：1つの入力で「名前検索」と「URL貼り付け」の両方を受ける
+  $('in-game').addEventListener('input', function () {
+    var val = this.value.trim();
+
+    // 何か打ち直したら選択済みは一旦解除（プログラムからの .value 代入では発火しない）
+    if (selectedGame) setSelectedGame(null);
+
+    // --- URL として貼られた場合 ---
+    if (looksLikeUrl(val)) {
+      clearTimeout(searchTimer);
+      closeSuggest();
+      var appId = parseAppId(val);
+      if (appId) {
+        setSelectedGame({
+          appId: appId,
+          name: parseSteamName(val),
+          steamUrl: 'https://store.steampowered.com/app/' + appId + '/', // クエリ等は捨てて正規化
+          headerImage: steamHeaderUrl(appId)
+        });
+      } else {
+        // Steam の URL だがゲームページ（/app/…）ではない
+        markError('f-game');
+      }
+      return;
+    }
+
+    // --- 名前検索 ---
+    clearError('f-game');
+    lastTerm = val;
+    clearTimeout(searchTimer);
+    if (val.length < 2) { closeSuggest(); return; }
+    searchTimer = setTimeout(function () { doSearch(val); }, 250);
+  });
+  $('in-game').addEventListener('focus', function () {
+    if (suggestBox.innerHTML) suggestBox.classList.add('open');
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.game-search')) closeSuggest();
+  });
+
+  $('gp-clear').addEventListener('click', function () {
+    setSelectedGame(null);
+    $('in-game').value = '';
+    clearError('f-game');
+    $('in-game').focus();
+  });
+
+  // ---- 配信予定グリッド生成（チェックボックス・デフォルト全OFF） ----
+  (function buildGrid() {
+    var g = $('time-grid');
+    var html = '<div class="tg-head"></div>';
+    SLOTS.forEach(function (s) {
+      html += '<div class="tg-head">' + bi(s.ja, s.en) + '</div>';
+    });
+    DAYS.forEach(function (d, di) {
+      html += '<div class="tg-day">' + bi(DAY_LABELS[di].ja, DAY_LABELS[di].en) + '</div>';
+      SLOTS.forEach(function (s) {
+        html += '<label class="tg-cell" title="' + esc(DAY_LABELS[di].ja + ' ' + s.ja) + '">' +
+          '<input type="checkbox" name="' + d + '" value="' + s.v + '"><span>●</span></label>';
+      });
+    });
+    g.innerHTML = html;
+  })();
+
+  // 「配信日はまだ決まっていない」と時間帯グリッドは相互排他にする
+  var chkDatesTBD = $('chk-dates-tbd');
+  function gridCheckboxes() {
+    return Array.prototype.slice.call(document.querySelectorAll('#time-grid input[type="checkbox"]'));
+  }
+  function syncGridDisabled() {
+    var off = chkDatesTBD.checked;
+    $('time-grid').classList.toggle('is-disabled', off);
+    gridCheckboxes().forEach(function (el) { el.disabled = off; });
+  }
+  chkDatesTBD.addEventListener('change', function () {
+    if (chkDatesTBD.checked) {
+      gridCheckboxes().forEach(function (el) { el.checked = false; });
+    }
+    syncGridDisabled();
+    clearError('f-time');
+  });
+  $('time-grid').addEventListener('change', function () {
+    if (chkDatesTBD.checked) { chkDatesTBD.checked = false; syncGridDisabled(); }
+    clearError('f-time');
+  });
+
+  // getSchedule: { day1:['夜','深夜'], day2:[], day3:[] }
+  function getSchedule() {
+    var out = {};
+    DAYS.forEach(function (d) {
+      out[d] = Array.prototype.slice
+        .call(document.querySelectorAll('#time-grid input[name="' + d + '"]:checked'))
+        .map(function (el) { return el.value; });
+    });
+    return out;
+  }
+  function getDatesTBD() { return chkDatesTBD.checked; }
+  function hasAnySchedule() {
+    if (getDatesTBD()) return true;
+    var s = getSchedule();
+    return DAYS.some(function (d) { return s[d].length > 0; });
+  }
+
+  function scheduleSummary(sched, datesTBD) {
+    if (datesTBD) return { ja: '📅 配信予定：日程未定', en: '📅 Schedule: date TBD' };
+    var pj = [], pe = [];
+    DAYS.forEach(function (d, i) {
+      var slots = (sched && sched[d]) || [];
+      if (!slots.length) return;
+      pj.push(DAY_LABELS[i].ja + ' ' + slots.map(slotJa).join('・'));
+      pe.push(DAY_LABELS[i].en + ' ' + slots.map(slotEn).join(' / '));
+    });
+    return {
+      ja: pj.length ? '📅 ' + pj.join(' ／ ') : '📅 配信予定：未定',
+      en: pe.length ? '📅 ' + pe.join('  ·  ') : '📅 Schedule: TBD'
+    };
+  }
+
+  // ---- 完了画面の描画 -----------------------------------
+  function renderDone(info) {
+    var appId = parseAppId(info.steamUrl) || '';
+    var img = $('done-img');
+    img.onerror = function () {
+      this.onerror = null;
+      this.src = appId
+        ? 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + appId + '/header.jpg'
+        : 'https://placehold.co/460x215?text=%23DIGspotlight';
+    };
+    img.src = info.headerImage || (appId ? steamHeaderUrl(appId) : '');
+
+    var link = $('done-game-link');
+    link.textContent = info.game;
+    link.href = /^https?:\/\//.test(info.steamUrl || '') ? info.steamUrl : '#';
+
+    $('done-dev').innerHTML = info.developer
+      ? bi('開発: ' + info.developer, 'Developer: ' + info.developer)
+      : '';
+    var sum = scheduleSummary(info.schedule, info.datesTBD);
+    $('done-sched').innerHTML = bi(sum.ja, sum.en);
+    $('done-comment').textContent = info.comment ? '💬 ' + info.comment : '';
+    $('done-updated').hidden = !info.updated;
+
+    doneShareGame = info.game || '';
+    doneShareSteam = /^https?:\/\//.test(info.steamUrl || '') ? info.steamUrl
+      : (appId ? 'https://store.steampowered.com/app/' + appId + '/' : '');
+
+    showView('done');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ---- X（Twitter）投稿リンク --------------------------
+  // カードは Steam ストアページ（url パラメータ）。イベントは本文の文言＋ハッシュタグで示す。
+  // 配信スケジュールは本文に入れない（開催直前まで大まかな人が多いため）。
+  var doneShareGame = '', doneShareSteam = '';
+  function tweetIntentUrl(gameName, steamUrl) {
+    var en = document.documentElement.lang === 'en';
+    var g = String(gameName || '').trim();
+    if (g.length > 80) g = g.slice(0, 79) + '…';
+    var text = en
+      ? 'Streaming in the Twitch event #DIGspotlight vol.3!\n🎮 ' + g
+      : 'Twitch配信イベント #DIGspotlight vol.3 で配信します！\n🎮 ' + g;
+    var u = /^https?:\/\//.test(steamUrl || '') ? steamUrl : 'https://store.steampowered.com/';
+    return 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) +
+      '&url=' + encodeURIComponent(u);
+  }
+  // <a> の href をクリック直前に現在の言語で組み直す（完了画面で言語を切り替えた場合の対策）
+  $('done-share-x').addEventListener('click', function () {
+    this.href = tweetIntentUrl(doneShareGame, doneShareSteam);
+  });
+
+  // ---- バリデーション ------------------------------------
+  function markError(fid) { $(fid).classList.add('invalid'); }
+  function clearError(fid) { $(fid).classList.remove('invalid'); }
+
+  function validate() {
+    var ok = true;
+    clearError('f-name'); clearError('f-game'); clearError('f-time');
+
+    if (!$('in-name').value.trim()) { markError('f-name'); ok = false; }
+
+    // 配信予定：時間帯を1つ以上、または「配信日はまだ決まっていない」
+    if (!hasAnySchedule()) { markError('f-time'); ok = false; }
+
+    // ゲーム欄に URL を貼ったまま input が拾えていないケースの保険
+    if (!selectedGame) {
+      var raw = $('in-game').value.trim();
+      var appId = looksLikeUrl(raw) ? parseAppId(raw) : null;
+      if (appId) {
+        setSelectedGame({
+          appId: appId,
+          name: parseSteamName(raw),
+          steamUrl: 'https://store.steampowered.com/app/' + appId + '/',
+          headerImage: steamHeaderUrl(appId)
+        });
+      }
+    }
+    if (!selectedGame || !selectedGame.appId) { markError('f-game'); ok = false; }
+
+    return ok;
+  }
+
+  ['in-name'].forEach(function (id) {
+    $(id).addEventListener('input', function () { clearError('f-' + id.replace('in-', '')); });
+  });
+
+  // ---- コメント文字数カウンター ----
+  var COMMENT_MAX = 300;
+  function updateCommentCount() {
+    var n = $('in-comment').value.length;
+    $('cc-comment').textContent = n;
+    $('cc-comment').parentNode.classList.toggle('near', n >= COMMENT_MAX - 20);
+  }
+  $('in-comment').addEventListener('input', updateCommentCount);
+  updateCommentCount();
+
+  // ---- 送信 ---------------------------------------------
+  var token = null;
+  var twitchUser = null; // { id, login, display_name, profile_image_url }
+
+  function submitForm() {
+    if (!validate()) {
+      var first = document.querySelector('.field.invalid');
+      if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    var btn = $('btn-submit');
+    btn.disabled = true;
+    btn.innerHTML = bi('送信中…', 'Submitting…');
+
+    var payload = {
+      action: 'register',
+      token: token,
+      name: $('in-name').value.trim(),
+      appId: selectedGame.appId,
+      steamUrl: selectedGame.steamUrl || ('https://store.steampowered.com/app/' + selectedGame.appId + '/'),
+      gameName: selectedGame.name || '',
+      headerImage: selectedGame.headerImage || steamHeaderUrl(selectedGame.appId),
+      schedule: getSchedule(),
+      datesTBD: getDatesTBD(),
+      comment: $('in-comment').value.trim(),
+      x: $('in-x').value.trim()
+    };
+
+    var resetBtn = function () {
+      btn.disabled = false;
+      btn.innerHTML = bi('応募する', 'Submit');
+    };
+    // res: GAS レスポンス（無い場合はクライアント値でフォールバック）
+    var done = function (res) {
+      res = res || {};
+      renderDone({
+        game:        res.game || payload.gameName || ('App ' + payload.appId),
+        steamUrl:    res.steamUrl || payload.steamUrl,
+        headerImage: res.headerImage || payload.headerImage,
+        developer:   res.developer || '',
+        schedule:    payload.schedule,
+        datesTBD:    payload.datesTBD,
+        comment:     payload.comment,
+        updated:     !!res.updated
+      });
+      resetBtn();
+    };
+    var fail = function (ja, en) {
+      if (ja) $('error-msg').innerHTML = bi(ja, en || ja);
+      showView('error');
+      resetBtn();
+    };
+
+    if (DEV_MOCK) {
+      console.log('[DEV_MOCK] payload:', payload);
+      setTimeout(function () { done({ updated: false }); }, 500);
+      return;
+    }
+
+    fetch(GAS_URL, {
+      method: 'POST',
+      // text/plain にすることで CORS プリフライトを避ける（GAS は OPTIONS を返せない）
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res && res.ok) {
+          done(res);
+        } else if (res && res.error === 'token_expired') {
+          sessionStorage.removeItem(TOKEN_KEY);
+          fail('ログインの有効期限が切れました。ページを再読み込みしてログインし直してください。',
+               'Your login has expired. Please reload the page and log in again.');
+        } else {
+          fail(res && res.message ? res.message : null);
+        }
+      })
+      .catch(function (err) {
+        console.error(err);
+        fail(null);
+      });
+  }
+
+  $('reg-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    submitForm();
+  });
+
+  $('btn-again').addEventListener('click', function () {
+    // ゲーム / 予定 / コメント / X をリセット（名前とログインは維持）
+    setSelectedGame(null);
+    $('in-game').value = '';
+    $('in-comment').value = ''; $('in-x').value = '';
+    updateCommentCount();
+    clearError('f-game'); clearError('f-name'); clearError('f-time');
+    gridCheckboxes().forEach(function (el) { el.checked = false; });
+    chkDatesTBD.checked = false;
+    syncGridDisabled();
+    showView('form');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  $('btn-retry').addEventListener('click', function () { showView('form'); });
+
+  // ---- Twitch OAuth -------------------------------------
+  $('btn-login').addEventListener('click', function () {
+    var url = new URL('https://id.twitch.tv/oauth2/authorize');
+    url.searchParams.set('client_id', TWITCH_CLIENT_ID);
+    url.searchParams.set('redirect_uri', REDIRECT_URI);
+    url.searchParams.set('response_type', 'token');
+    url.searchParams.set('scope', '');
+    location.href = url.toString();
+  });
+
+  function extractTokenFromHash() {
+    var params = new URLSearchParams(location.hash.replace(/^#/, ''));
+    return params.get('access_token') || null;
+  }
+
+  function fetchTwitchUser(tk) {
+    return fetch('https://api.twitch.tv/helix/users', {
+      headers: { 'Authorization': 'Bearer ' + tk, 'Client-Id': TWITCH_CLIENT_ID }
+    }).then(function (res) {
+      if (res.status === 401) throw new Error('token_expired');
+      if (!res.ok) throw new Error('twitch_api_' + res.status);
+      return res.json();
+    }).then(function (json) {
+      return (json.data && json.data[0]) ? json.data[0] : null;
+    });
+  }
+
+  // 既存の応募一覧を取得（名前/Xの自動補完用）。取得失敗はフォーム表示をブロックしない。
+  function fetchMyEntries(tk) {
+    if (DEV_MOCK) {
+      return Promise.resolve([
+        { Streamer: 'アルニコ（GameNews）', X: '@alnico_ow', Timestamp: '2026-08-20T10:00:00.000Z' },
+        { Streamer: 'alnico_gamenews',      X: '@alnico_ow', Timestamp: '2026-09-01T10:00:00.000Z' }
+      ]);
+    }
+    return fetch(GAS_URL + '?token=' + encodeURIComponent(tk))
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        return (data && data.ok && Array.isArray(data.entries)) ? data.entries : [];
+      })
+      .catch(function () { return []; }); // 補助情報なので失敗しても応募自体は続行させる
+  }
+
+  // Timestamp が最も新しいエントリー＝本人が最後に確定させた表記とみなす
+  function latestEntryOf(entries) {
+    var best = null, bestT = -1;
+    entries.forEach(function (e) {
+      var t = new Date(e.Timestamp).getTime();
+      if (!isNaN(t) && t > bestT) { bestT = t; best = e; }
+    });
+    return best;
+  }
+
+  function initForm(user, latestEntry) {
+    twitchUser = user;
+    $('u-icon').src = user.profile_image_url || 'https://placehold.co/44x44?text=?';
+    $('u-icon').onerror = function () { this.onerror = null; this.src = 'https://placehold.co/44x44?text=?'; };
+    $('u-name').textContent = user.display_name || user.login;
+    $('u-login').textContent = 'twitch.tv/' + user.login;
+
+    // 名前: 過去の応募で本人が確定させた表記があればそれを優先、無ければTwitch表示名
+    $('in-name').value = (latestEntry && latestEntry.Streamer) ? latestEntry.Streamer : (user.display_name || user.login);
+    // X: 過去の応募にあれば補完（ゲームごとに毎回打ち直さなくて済むように）
+    if (latestEntry && latestEntry.X) $('in-x').value = latestEntry.X;
+
+    showView('form');
+  }
+
+  // ---- 言語切替（index.html と同じ html[lang] 方式・localStorage 共有） ----
+  (function () {
+    var KEY = 'digspotlight-lang';
+    var btn = $('lang-toggle');
+    function apply(lang) {
+      document.documentElement.lang = lang;
+      btn.textContent = lang === 'ja' ? 'EN' : '日本語';
+      $('in-game').placeholder = lang === 'ja'
+        ? 'ゲーム名で検索 / Steam URLを貼り付け'
+        : 'Search by name / paste Steam URL';
+    }
+    var saved = 'ja';
+    try { saved = localStorage.getItem(KEY) || 'ja'; } catch (e) {}
+    apply(saved);
+    btn.addEventListener('click', function () {
+      var next = document.documentElement.lang === 'ja' ? 'en' : 'ja';
+      apply(next);
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+    });
+  })();
+
+  function boot() {
+    // 応募受付前は案内だけ（DEV_MOCK の動作確認時は通す）
+    if (!DIG_CONFIG.ENTRY_OPEN && !DEV_MOCK) { showView('closed'); return; }
+
+    var hashToken = extractTokenFromHash();
+    if (hashToken) {
+      sessionStorage.setItem(TOKEN_KEY, hashToken);
+      history.replaceState(null, '', location.pathname);
+    }
+    token = sessionStorage.getItem(TOKEN_KEY);
+
+    if (DEV_MOCK && !token) {
+      // モック時はログインを飛ばしてダミーユーザーでフォーム表示
+      token = 'DEV_MOCK_TOKEN';
+      fetchMyEntries(token).then(function (entries) {
+        initForm({ id: '0', login: 'dev_user', display_name: 'Dev User', profile_image_url: '' }, latestEntryOf(entries));
+      });
+      return;
+    }
+    if (!token) { showView('login'); return; }
+
+    showView('loading');
+    Promise.all([fetchTwitchUser(token), fetchMyEntries(token)]).then(function (results) {
+      var user = results[0], entries = results[1];
+      if (!user) throw new Error('no_user');
+      initForm(user, latestEntryOf(entries));
+    }).catch(function (err) {
+      console.error(err);
+      sessionStorage.removeItem(TOKEN_KEY);
+      showView('login');
+    });
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
