@@ -88,6 +88,27 @@
   <div id="hero-count" class="hero-count"></div>
 </div>
 
+<!-- ===== 次回開催のお知らせ：閉会式（2026-12-20 23:00 JST）以降に自動で表示（下の NEXT_EVENT_FROM） ===== -->
+<aside class="next-event" id="next-event" hidden>
+  <div class="next-event-label"><span class="ja">📣 次回開催決定！</span><span class="en">📣 Next event announced!</span></div>
+  <h2 class="next-event-title">#DIGspotlight vol.3</h2>
+  <div class="next-event-date">
+    <span class="ja">2027.6.25(金) 〜 6.27(日) JST</span><span class="en">Fri Jun 25 – Sun Jun 27, 2027 (JST)</span>
+  </div>
+  <div class="next-event-sub"><span class="ja">Steamサマーセール期間中に開催</span><span class="en">During the Steam Summer Sale</span></div>
+  <a href="../vol3/" class="cta"><span class="ja">vol.3 のページへ →</span><span class="en">Go to vol.3 →</span></a>
+</aside>
+<script>
+/* 閉会式より前に push しても見えないよう、日付（JST）で表示を切り替える */
+(function () {
+  var NEXT_EVENT_FROM = Date.parse('2026-12-20T23:00:00+09:00');
+  window.revealNextEvent = function (now) {
+    document.getElementById('next-event').hidden = now < NEXT_EVENT_FROM;
+  };
+  revealNextEvent(Date.now());
+})();
+</script>
+
 <!-- ===== 概要 ===== -->
 <section id="about" class="about-section">
   <h2 class="section-title">#DIGspotlight vol.2</h2>

@@ -639,6 +639,46 @@ a:hover {
   text-decoration: none;
 }
 
+/* ===== 次回開催のお知らせ（index.html ヒーロー直下。表示開始は index.html の JS で日付判定） ===== */
+.next-event {
+  max-width: 800px;
+  margin: 24px auto 0;
+  padding: 18px 20px 20px;
+  text-align: center;
+  background: rgba(255,255,255,0.9);
+  border: 2px solid #7dbfff;
+  border-radius: 12px;
+  box-shadow: 0 6px 16px rgba(31,125,255,0.15);
+}
+.next-event-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1f7dff;
+  letter-spacing: 0.04em;
+}
+.next-event-title {
+  margin: 4px 0 2px;
+  font-size: 22px;
+  color: #223b64;
+}
+.next-event-date {
+  font-size: 15px;
+  font-weight: 700;
+  color: #223b64;
+}
+.next-event-sub {
+  margin-top: 2px;
+  font-size: 13px;
+  color: #666;
+}
+.next-event .cta {
+  margin: 14px auto 0;
+}
+@media (max-width: 600px) {
+  .next-event { margin: 16px 12px 0; padding: 16px 14px 18px; }
+  .next-event-title { font-size: 19px; }
+}
+
 /* サブページ用の簡易アクセント（ヒーロー画像の代わりに一筋だけ色を残す） */
 .mini-hero {
   height: 5px;
