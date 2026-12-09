@@ -68,6 +68,17 @@
     </div>
   </div>
 </header>
+<script>
+/* 固定ナビの実高さを --nav-h に入れる（PCのヒーロー高さ＝画面−ナビ−日程1行 の計算用。stylesheet.css の「ヒーロー表示の標準仕様」参照）。
+   ヒーローより前で1回入れておき、ズームやフォント読み込みで折り返し段数が変わったら追従する */
+(function () {
+  var nav = document.querySelector('.site-nav');
+  function sync() { document.documentElement.style.setProperty('--nav-h', nav.offsetHeight + 'px'); }
+  sync();
+  if (window.ResizeObserver) new ResizeObserver(sync).observe(nav);
+  else window.addEventListener('resize', sync);
+})();
+</script>
 
 <header class="hero">
   <img src="header.jpg" class="hero-img" alt="#DIGspotlight">

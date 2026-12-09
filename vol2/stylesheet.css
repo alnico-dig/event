@@ -332,8 +332,25 @@ a:hover {
   gap: 6px;
 }
 
+/* ============================================================
+   ヒーロー表示の標準仕様（vol3 で確定・vol2 にも適用。次回以降もこの仕様を引き継ぐ）
+   - キービジュアルは 16:9（1672x941）をそのまま見せる。トリミングは必要最小限
+     （画像の幅は常に100%、高さが足りない時だけ上下を均等に削る。縮小して左右に余白は作らない）
+   - スマホ・タブレット（≤1024px）：画像全体を表示（上限は「画面の高さ − ナビ」だけ）
+   - PC（≥1025px）：固定ナビ＋ヒーロー＋開催日程（.hero-date）がファーストビューに収まる高さに抑える
+       上限 = 画面の高さ − ナビの実高さ（--nav-h：index.html の JS が実測）− 日程1行ぶん（--hero-date-space）
+       日程まわりは上余白 8px・行高 1.15 に詰めて、画像に回す高さを増やす
+     応募ボタン・説明文はスクロール後でもよい
+   - 上端の白フェードは使わない。下端は 36px のフェードで .hero-info の開始色へなじませる
+     （開始色はキービジュアル下端の色に合わせて回ごとに決める）
+   - 新しい回を作る時：画像比率が 16:9 以外なら aspect-ratio を画像に合わせ、
+     下端フェード色と .hero-info の開始色を新しい画像の下端に合わせる。index.html の --nav-h 実測スクリプトも残す
+   ============================================================ */
 .hero {
-  aspect-ratio: 1672 / 460;
+  width: 100%;   /* 高さが max-height で抑えられた時に、幅まで比率で縮まないよう固定 */
+  aspect-ratio: 1672 / 941;
+  max-height: calc(100vh - 56px);
+  max-height: calc(100svh - 56px);
   overflow: hidden;
   position: relative;
 }
@@ -347,22 +364,27 @@ a:hover {
   filter: brightness(0.92);
 }
 
-.hero::before {
+/* 上端の白フェードは使わない（vol2 の画像上端は濃紺の夜空＋光源。白をかけると霞んで見える） */
+
+/* 下端：床の反射（画像下端は濃紺）から下の帯（.hero-info の開始色）へなじませる。反射を消さないよう短め */
+.hero::after {
   content: "";
   position: absolute;
-  top: 0;
   left: 0;
-  width: 100%;
-  height: 40px;
-  background: linear-gradient(to top, rgba(255,255,255,0), #f7f7f7);
+  right: 0;
+  bottom: 0;
+  height: 36px;
+  background: linear-gradient(to bottom, rgba(20, 42, 74, 0), #142a4a);
+  pointer-events: none;
 }
 
+/* 帯の開始色は画像下端の濃紺に合わせ、従来の終端色 #34527c へ（下の本文へのつながりは従来どおり） */
 .hero-info {
   position: relative;
   text-align: center;
   color: #fff;
   padding: 12px 20px 46px;
-  background: linear-gradient(180deg, #c7d6ea 0%, #6688b8 20%, #3f6091 45%, #34527c 100%);
+  background: linear-gradient(180deg, #142a4a 0%, #1f3a62 30%, #2c4a74 60%, #34527c 100%);
 }
 
 .hero-info::after {
@@ -450,8 +472,21 @@ a:hover {
   min-height: 1em;
 }
 
+/* ===== PC：固定ナビ＋ヒーロー＋開催日程をファーストビューに収める（上の標準仕様を参照） ===== */
+@media (min-width: 1025px) {
+  :root {
+    --hero-date-space: 49px; /* 上余白8px ＋ 日程の行（27px×1.15≒31px）＋ 画面下端との間10px */
+  }
+  .hero {
+    max-height: calc(100vh - var(--nav-h, 56px) - var(--hero-date-space));
+    max-height: calc(100svh - var(--nav-h, 56px) - var(--hero-date-space));
+  }
+  .hero-info { padding-top: 8px; }
+  .hero-date { line-height: 1.15; }
+}
+
 @media (max-width: 600px) {
-  .hero { aspect-ratio: auto; height: 200px; }
+  /* スマホも 16:9 のまま全体を表示（390px幅で約219px） */
   .hero-info { padding: 10px 14px 30px; }
   .hero-info::after { height: 22px; }
   .hero-date { font-size: 21px; }
