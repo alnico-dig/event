@@ -2,9 +2,11 @@ body {
   font-family: sans-serif;
   margin: 0;
 
+  /* vol3（夏）：海のアクア＋ミントに、ヘッダー画像の光に合わせたごく淡い陽だまりを1つ */
   background:
-    radial-gradient(circle at 20% 20%, #eaf3ff 0%, transparent 40%),
-    radial-gradient(circle at 80% 30%, #e0f7ff 0%, transparent 40%),
+    radial-gradient(circle at 20% 20%, #e5f6f7 0%, transparent 40%),
+    radial-gradient(circle at 80% 30%, #dcf7f3 0%, transparent 40%),
+    radial-gradient(circle at 60% 8%, #fff6df 0%, transparent 30%),
     linear-gradient(180deg, #ffffff, #f7f7f7);
 }
 
@@ -44,7 +46,7 @@ html[lang="en"] .ja { display: none !important; }
 .nav-logo {
   font-weight: 800;
   font-size: 16px;
-  color: #1f7dff;
+  color: #0a7fb0;
   white-space: nowrap;
 }
 .nav-logo:hover { text-decoration: none; opacity: 1; }
@@ -69,15 +71,15 @@ html[lang="en"] .ja { display: none !important; }
   white-space: nowrap;
 }
 .nav-links a:hover {
-  background: #eaf3ff;
-  color: #1f7dff;
+  background: #e5f6f7;
+  color: #0a7fb0;
   text-decoration: none;
   opacity: 1;
 }
 .nav-prev { color: #999 !important; }
 .nav-links a[aria-current="page"] {
-  background: #eaf3ff;
-  color: #1f7dff;
+  background: #e5f6f7;
+  color: #0a7fb0;
 }
 
 .nav-actions {
@@ -90,11 +92,11 @@ html[lang="en"] .ja { display: none !important; }
 .nav-cta {
   padding: 8px 16px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #1f7dff, #5fc3ff);
+  background: linear-gradient(135deg, #0a7fb0, #13b5c0);
   color: #fff !important;
   font-weight: 700;
   font-size: 13px;
-  box-shadow: 0 4px 12px rgba(31, 125, 255, 0.3);
+  box-shadow: 0 4px 12px rgba(10, 127, 176, 0.3);
 }
 .nav-cta:hover {
   transform: translateY(-1px);
@@ -105,24 +107,24 @@ html[lang="en"] .ja { display: none !important; }
 .nav-cta-outline {
   padding: 7px 15px;
   border-radius: 999px;
-  border: 1px solid #1f7dff;
-  color: #1f7dff;
+  border: 1px solid #0a7fb0;
+  color: #0a7fb0;
   font-weight: 700;
   font-size: 13px;
 }
-.nav-cta-outline:hover { background: #eaf3ff; text-decoration: none; }
+.nav-cta-outline:hover { background: #e5f6f7; text-decoration: none; }
 
 .lang-toggle {
   padding: 7px 12px;
-  border: 1px solid #1f7dff;
+  border: 1px solid #0a7fb0;
   border-radius: 999px;
   background: #fff;
-  color: #1f7dff;
+  color: #0a7fb0;
   font-weight: 700;
   font-size: 12px;
   cursor: pointer;
 }
-.lang-toggle:hover { background: #eaf3ff; }
+.lang-toggle:hover { background: #e5f6f7; }
 
 /* アンカー飛び先がスティッキーナビに隠れないように */
 [id] { scroll-margin-top: 64px; }
@@ -142,7 +144,7 @@ header {
 }
 
 a {
-  color: #1f7dff;
+  color: #0a7fb0;
   text-decoration: none;
 }
 
@@ -208,7 +210,7 @@ a:hover {
 }
   
 .streamer a {
-  color: #1f7dff;
+  color: #0a7fb0;
   font-weight: 600;
 }
 
@@ -227,7 +229,7 @@ a:hover {
   font-size: 13px;
   color: #666;
 }
-.x-row a { color: #1f7dff; font-weight: 600; }
+.x-row a { color: #0a7fb0; font-weight: 600; }
 .x-row a:hover { opacity: 0.8; }
 
 .schedule {
@@ -244,7 +246,7 @@ a:hover {
 }
 
 .chip {
-  background: #eef1f6;
+  background: #edf3f4;
   color: #556;
   font-size: 12px;
   font-weight: 600;
@@ -308,7 +310,7 @@ a:hover {
   padding: 2px 0 0;
   font: inherit;
   font-size: 13px;
-  color: #1f7dff;
+  color: #0a7fb0;
   cursor: pointer;
 }
 .note-toggle:hover { text-decoration: underline; }
@@ -362,7 +364,7 @@ a:hover {
   text-align: center;
   color: #fff;
   padding: 12px 20px 46px;
-  background: linear-gradient(180deg, #c7d6ea 0%, #6688b8 20%, #3f6091 45%, #34527c 100%);
+  background: linear-gradient(180deg, #0a7aa8 0%, #0a6a98 25%, #0b5a88 55%, #0c4d7b 100%);
 }
 
 .hero-info::after {
@@ -400,10 +402,10 @@ a:hover {
   color: rgba(255, 255, 255, 0.75);
 }
 .hero-organizer a {
-  color: #cdeaff;
+  color: #c4edf0;
   font-weight: 700;
   text-decoration: none;
-  border-bottom: 1px solid rgba(205, 234, 255, 0.5);
+  border-bottom: 1px solid rgba(196, 237, 240, 0.5);
   padding-bottom: 1px;
 }
 .hero-organizer a:hover { color: #fff; border-bottom-color: rgba(255, 255, 255, 0.9); }
@@ -423,7 +425,7 @@ a:hover {
 .hero-cta-primary {
   padding: 11px 28px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #1f7dff, #5fc3ff);
+  background: linear-gradient(135deg, #0a7fb0, #13b5c0);
   color: #fff !important;
   font-weight: 700;
   font-size: 16px;
@@ -467,7 +469,7 @@ a:hover {
   gap: 14px;
   text-align: center;
   font-size: 20px;
-  color: #223b64;
+  color: #0b3a5c;
   letter-spacing: 0.3px;
   margin: 34px 0 10px;
 }
@@ -477,15 +479,15 @@ a:hover {
   content: "";
   height: 1px;
   width: 44px;
-  background: linear-gradient(to right, transparent, #1f7dff88);
+  background: linear-gradient(to right, transparent, #0a7fb088);
 }
-.section-title::after { background: linear-gradient(to left, transparent, #1f7dff88); }
+.section-title::after { background: linear-gradient(to left, transparent, #0a7fb088); }
 
 .rules {
   max-width: 800px;
   margin: 40px auto;
   padding: 20px;
-  background: #fbfcff;
+  background: #fafdfd;
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(0,0,0,0.08);
 }
@@ -495,7 +497,7 @@ a:hover {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #223b64;
+  color: #0b3a5c;
 }
 .rules h2::before {
   content: "";
@@ -503,7 +505,7 @@ a:hover {
   width: 4px;
   height: 18px;
   border-radius: 2px;
-  background: linear-gradient(180deg, #1f7dff, #3f6091);
+  background: linear-gradient(180deg, #0a7fb0, #0c5a85);
 }
 
 .rules li small {
@@ -529,7 +531,7 @@ a:hover {
   margin: 0 0 8px;
   font-size: 14px;
   font-weight: 700;
-  color: #1f7dff;
+  color: #0a7fb0;
   letter-spacing: 0.2px;
 }
 .notice-group-title::before {
@@ -537,7 +539,7 @@ a:hover {
   width: 8px;
   height: 8px;
   border-radius: 2px;
-  background: linear-gradient(135deg, #1f7dff, #3f6091);
+  background: linear-gradient(135deg, #0a7fb0, #0c5a85);
   flex-shrink: 0;
 }
 
@@ -554,13 +556,13 @@ a:hover {
   padding: 14px 24px;
   font-size: 15px;
 
-  background: linear-gradient(135deg, #1f7dff, #5fc3ff);
+  background: linear-gradient(135deg, #0a7fb0, #13b5c0);
   color: white;
 
   border-radius: 12px;
   font-weight: bold;
 
-  box-shadow: 0 6px 16px rgba(31,125,255,0.3);
+  box-shadow: 0 6px 16px rgba(10,127,176,0.3);
 }
 
 .cta:hover {
@@ -586,8 +588,8 @@ a:hover {
   padding: 14px 24px;
   font-size: 15px;
   background: white;
-  color: #1f7dff;
-  border: 2px solid #1f7dff;
+  color: #0a7fb0;
+  border: 2px solid #0a7fb0;
   border-radius: 12px;
   font-weight: bold;
   text-decoration: none;
@@ -595,7 +597,7 @@ a:hover {
 }
 
 .cta-outline:hover {
-  background: #eaf3ff;
+  background: #e5f6f7;
   transform: translateY(-2px);
   opacity: 1;
   text-decoration: none;
@@ -659,9 +661,9 @@ html:not(.entry-closed) .entry-closed-only { display: none !important; }
   transition: background 0.12s, border-color 0.12s, color 0.12s;
 }
 .event-share-link:hover {
-  background: #eaf3ff;
-  border-color: #7dbfff;
-  color: #1f7dff;
+  background: #e5f6f7;
+  border-color: #6cc9d6;
+  color: #0a7fb0;
   text-decoration: none;
 }
 
@@ -673,25 +675,25 @@ html:not(.entry-closed) .entry-closed-only { display: none !important; }
   padding: 18px 20px 20px;
   text-align: center;
   background: rgba(255,255,255,0.9);
-  border: 2px solid #7dbfff;
+  border: 2px solid #6cc9d6;
   border-radius: 12px;
-  box-shadow: 0 6px 16px rgba(31,125,255,0.15);
+  box-shadow: 0 6px 16px rgba(10,127,176,0.15);
 }
 .next-event-label {
   font-size: 13px;
   font-weight: 700;
-  color: #1f7dff;
+  color: #0a7fb0;
   letter-spacing: 0.04em;
 }
 .next-event-title {
   margin: 4px 0 2px;
   font-size: 22px;
-  color: #223b64;
+  color: #0b3a5c;
 }
 .next-event-date {
   font-size: 15px;
   font-weight: 700;
-  color: #223b64;
+  color: #0b3a5c;
 }
 .next-event-sub {
   margin-top: 2px;
@@ -709,7 +711,7 @@ html:not(.entry-closed) .entry-closed-only { display: none !important; }
 /* サブページ用の簡易アクセント（ヒーロー画像の代わりに一筋だけ色を残す） */
 .mini-hero {
   height: 5px;
-  background: linear-gradient(90deg, #1f7dff, #3f6091, #1f7dff);
+  background: linear-gradient(90deg, #0a7fb0, #0c5a85, #0a7fb0);
 }
 
 .about-card {
@@ -728,7 +730,7 @@ html:not(.entry-closed) .entry-closed-only { display: none !important; }
   gap: 8px;
   font-size: 24px;
   margin: 0 0 14px;
-  color: #223b64;
+  color: #0b3a5c;
 }
 .about-card-title::before {
   content: "";
@@ -736,7 +738,7 @@ html:not(.entry-closed) .entry-closed-only { display: none !important; }
   width: 4px;
   height: 16px;
   border-radius: 2px;
-  background: linear-gradient(180deg, #1f7dff, #3f6091);
+  background: linear-gradient(180deg, #0a7fb0, #0c5a85);
 }
 
 .summary {
@@ -761,7 +763,7 @@ html:not(.entry-closed) .entry-closed-only { display: none !important; }
   justify-content: center;
   gap: 8px;
   font-size: 20px;
-  color: #223b64;
+  color: #0b3a5c;
   margin-bottom: 10px;
 }
 .assets-title::before,
@@ -769,9 +771,9 @@ html:not(.entry-closed) .entry-closed-only { display: none !important; }
   content: "";
   height: 1px;
   width: 28px;
-  background: linear-gradient(to right, transparent, #1f7dff66);
+  background: linear-gradient(to right, transparent, #0a7fb066);
 }
-.assets-title::after { background: linear-gradient(to left, transparent, #1f7dff66); }
+.assets-title::after { background: linear-gradient(to left, transparent, #0a7fb066); }
 
 .banner-note {
   margin: 0 0 16px;
@@ -780,12 +782,20 @@ html:not(.entry-closed) .entry-closed-only { display: none !important; }
   line-height: 1.4;
 }
 
+/* vol3 は4種（16:9・横長・4:3・透過）。3＋1 の半端な折り返しにならないよう
+   PC 4列 → タブレット 2×2 → スマホ 1列 */
 .banner-grid {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: repeat(4, 220px);
+  align-items: start;
   justify-content: center;
   gap: 20px;
+}
+@media (max-width: 1000px) {
+  .banner-grid { grid-template-columns: repeat(2, 220px); }
+}
+@media (max-width: 520px) {
+  .banner-grid { grid-template-columns: 220px; }
 }
 
 .banner-card {
@@ -822,7 +832,7 @@ html:not(.entry-closed) .entry-closed-only { display: none !important; }
   margin-top: 8px;
   font-size: 12px;
   font-weight: 700;
-  color: #223b64;
+  color: #0b3a5c;
 }
 
 .banner-card .download-btn {
@@ -832,7 +842,7 @@ html:not(.entry-closed) .entry-closed-only { display: none !important; }
 .download-btn {
   display: inline-block;
   padding: 10px 14px;
-  background: #2f80ed;
+  background: #0a86b8;
   color: white;
   text-decoration: none;
   border-radius: 8px;
@@ -842,7 +852,7 @@ html:not(.entry-closed) .entry-closed-only { display: none !important; }
 }
 
 .download-btn:hover {
-  background: #1f6fd6;
+  background: #086f9c;
   transform: translateY(-1px);
 }
 
@@ -861,7 +871,7 @@ html:not(.entry-closed) .entry-closed-only { display: none !important; }
 }
 
 .event-info div {
-  background: #eaf3ff;
+  background: #e5f6f7;
   padding: 8px 14px;
   border-radius: 10px;
 }
@@ -904,20 +914,20 @@ html:not(.entry-closed) .entry-closed-only { display: none !important; }
   align-items: center;
   gap: 5px;
   padding: 6px 12px;
-  border: 1px solid #d6e6fb;
+  border: 1px solid #cfe9ec;
   border-radius: 999px;
   background: #fff;
-  color: #223b64;
+  color: #0b3a5c;
   font-size: 13px;
   text-decoration: none;
 }
-.sel-genre-link:hover { background: #eaf3ff; border-color: #7dbfff; text-decoration: none; }
+.sel-genre-link:hover { background: #e5f6f7; border-color: #6cc9d6; text-decoration: none; }
 
 .sel-genre-count {
   margin-left: 4px;
   font-size: 11px;
   font-weight: 600;
-  color: #8aa0bf;
+  color: #86a7b1;
 }
 
 /* ジャンルごとの帯（PCはグリッド・スマホは横スワイプ） */
@@ -932,10 +942,10 @@ html:not(.entry-closed) .entry-closed-only { display: none !important; }
 .sel-band {
   margin-top: 32px;
   padding: 14px 16px 18px;
-  background: #f1f6fd;
-  border: 1px solid #d9e6f7;
+  background: #eef8f9;
+  border: 1px solid #d3e8eb;
   border-radius: 16px;
-  box-shadow: 0 4px 12px rgba(31, 125, 255, 0.06);
+  box-shadow: 0 4px 12px rgba(10, 127, 176, 0.06);
   scroll-margin-top: calc(var(--nav-h, 60px) + 12px);
 }
 
@@ -948,7 +958,7 @@ html:not(.entry-closed) .entry-closed-only { display: none !important; }
   padding: 9px 16px;
   border-radius: 10px;
   /* スケジュール表の日付見出しと同じ青。白文字の帯でジャンルの切れ目をはっきりさせる */
-  background: linear-gradient(90deg, #1f7dff, #3f6091);
+  background: linear-gradient(90deg, #0a7fb0, #0c5a85);
 }
 
 .sel-band-title {
@@ -997,7 +1007,7 @@ html:not(.entry-closed) .entry-closed-only { display: none !important; }
     padding: 2px 2px 12px;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
-    scrollbar-color: #c9d8ec transparent;
+    scrollbar-color: #c3dde2 transparent;
   }
   .sel-strip > .sel-card { scroll-snap-align: start; }
 }
@@ -1024,7 +1034,7 @@ html:not(.entry-closed) .entry-closed-only { display: none !important; }
   height: auto;
   aspect-ratio: 460 / 215;
   object-fit: cover;
-  background: #eef2f7;
+  background: #edf4f5;
 }
 
 .sel-body {
@@ -1039,7 +1049,7 @@ html:not(.entry-closed) .entry-closed-only { display: none !important; }
   font-size: 15px;
   line-height: 1.4;
 }
-.sel-title a { color: #223b64; }
+.sel-title a { color: #0b3a5c; }
 
 /* タグは1行に固定（紹介文の書き出し位置をそろえるため）。入りきらないタグは
    2行目に回って丸ごと隠れる。CSV のタグは重要な順に並べておく */
@@ -1053,10 +1063,10 @@ html:not(.entry-closed) .entry-closed-only { display: none !important; }
 
 .sel-tag {
   padding: 2px 8px;
-  border: 1px solid #d6e6fb;
+  border: 1px solid #cfe9ec;
   border-radius: 999px;
-  background: #f3f8ff;
-  color: #3f6091;
+  background: #f0f9fa;
+  color: #0c5a85;
   font-size: 11px;
   line-height: 16px;
   white-space: nowrap;
@@ -1090,15 +1100,15 @@ html:not(.entry-closed) .entry-closed-only { display: none !important; }
 .retry-btn {
   margin-left: 6px;
   padding: 4px 12px;
-  border: 1px solid #bcdcff;
+  border: 1px solid #b2e3e9;
   border-radius: 999px;
-  background: #eaf3ff;
-  color: #1f7dff;
+  background: #e5f6f7;
+  color: #0a7fb0;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
-.retry-btn:hover { background: #dcefff; }
+.retry-btn:hover { background: #d6f2f4; }
 
 .search-row {
   display: flex;
@@ -1117,8 +1127,8 @@ html:not(.entry-closed) .entry-closed-only { display: none !important; }
 }
 .list-search:focus {
   outline: none;
-  border-color: #1f7dff;
-  box-shadow: 0 0 0 3px rgba(31,125,255,0.15);
+  border-color: #0a7fb0;
+  box-shadow: 0 0 0 3px rgba(10,127,176,0.15);
 }
 
 .filter-row {
@@ -1144,7 +1154,7 @@ html:not(.entry-closed) .entry-closed-only { display: none !important; }
 }
 
 .filter button.active {
-  background: #1f7dff;
+  background: #0a7fb0;
   color: #fff;
 }
 
@@ -1187,7 +1197,7 @@ html:not(.entry-closed) .entry-closed-only { display: none !important; }
 
 .back-link {
   font-size: 13px;
-  color: #1f7dff;
+  color: #0a7fb0;
 }
 
 /* 現在配信中（NowLive）パネル ＝ 配信終わりの Raid 先選び用の縦リスト */
@@ -1241,7 +1251,7 @@ html:not(.entry-closed) .entry-closed-only { display: none !important; }
   overscroll-behavior: contain;
 }
 .nowlive-scroll::-webkit-scrollbar { width: 8px; }
-.nowlive-scroll::-webkit-scrollbar-thumb { background: #cfe6ff; border-radius: 4px; }
+.nowlive-scroll::-webkit-scrollbar-thumb { background: #c6ebef; border-radius: 4px; }
 .nowlive-fade {
   position: absolute;
   left: 0;
@@ -1260,24 +1270,24 @@ html:not(.entry-closed) .entry-closed-only { display: none !important; }
   border-radius: 10px;
   text-decoration: none;
   color: inherit;
-  background: #f6fafd;              /* スケジュール表の .sg-card と同色 */
+  background: #f4fbfb;              /* スケジュール表の .sg-card と同色 */
   border: 1px solid #eee;           /* 枠でホバー無しでも配信者の区切りを出す（.sg-card と同じ） */
   transition: background 0.12s;
 }
-.nowlive-row:hover { background: #dcefff; opacity: 1; }  /* ホバーでもう一段濃く */
+.nowlive-row:hover { background: #d6f2f4; opacity: 1; }  /* ホバーでもう一段濃く */
 .nowlive-avatar {
   width: 34px;
   height: 34px;
   border-radius: 50%;
   object-fit: cover;
-  background: #cfe6ff;
+  background: #c6ebef;
   flex-shrink: 0;
 }
 .nowlive-rowmain { min-width: 0; flex: 1; }
 .nowlive-rowname {
   display: block;
   font-weight: 700;
-  color: #1f7dff;
+  color: #0a7fb0;
   font-size: 14px;
   line-height: 1.3;
   white-space: nowrap;
@@ -1294,7 +1304,7 @@ a.nowlive-rowname:hover { text-decoration: underline; }
   flex-shrink: 0;
 }
 .nowlive-btn {
-  border: 1px solid #cfe6ff;
+  border: 1px solid #c6ebef;
   background: #fff;
   border-radius: 8px;
   padding: 4px 8px;
@@ -1303,11 +1313,11 @@ a.nowlive-rowname:hover { text-decoration: underline; }
   cursor: pointer;
   transition: background 0.12s, border-color 0.12s, color 0.12s;
 }
-.nowlive-btn:hover { background: #eaf6ff; }
+.nowlive-btn:hover { background: #e6f7f7; }
 .nowlive-btn.copied,
 .nowlive-btn.is-open {
-  background: #1f7dff;
-  border-color: #1f7dff;
+  background: #0a7fb0;
+  border-color: #0a7fb0;
   color: #fff;
 }
 
@@ -1319,7 +1329,7 @@ a.nowlive-rowname:hover { text-decoration: underline; }
   width: min(320px, 100%);
   padding: 4px;
   background: #fff;
-  border: 1px solid #cfe6ff;
+  border: 1px solid #c6ebef;
   border-radius: 10px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
 }
@@ -1329,7 +1339,7 @@ a.nowlive-rowname:hover { text-decoration: underline; }
   width: 100%;
   aspect-ratio: 16 / 9;             /* 読み込み前から枠の大きさを確保 */
   border-radius: 7px;
-  background: #cfe6ff;
+  background: #c6ebef;
 }
 .nowlive-peek-err { display: none; }
 .nowlive-peek-pop.is-error img { display: none; }
@@ -1381,7 +1391,7 @@ a.nowlive-rowname:hover { text-decoration: underline; }
   position: sticky;
   top: var(--nav-h, 0px);
   z-index: 2;
-  background: #1f7dff;
+  background: #0a7fb0;
   color: white;
   text-align: center;
   font-weight: 700;
@@ -1390,13 +1400,13 @@ a.nowlive-rowname:hover { text-decoration: underline; }
 }
 
 .sg-slot {
-  background: #eaf3ff;
-  color: #1f7dff;
+  background: #e5f6f7;
+  color: #0a7fb0;
   font-weight: 700;
   font-size: 14px;
   text-align: center;
   padding: 12px 4px;
-  border-top: 2px solid #cfe2f8;
+  border-top: 2px solid #cbe6ea;
 }
 /* 枠が縦に長いので、ラベルは日付見出しの下に貼り付いてスクロール中も見える */
 .sg-slot-label {
@@ -1409,7 +1419,7 @@ a.nowlive-rowname:hover { text-decoration: underline; }
 }
 
 .sg-cell {
-  border-top: 2px solid #cfe2f8;   /* 時間帯の区切りをはっきりさせる */
+  border-top: 2px solid #cbe6ea;   /* 時間帯の区切りをはっきりさせる */
   border-left: 1px solid #eee;
   padding: 8px;
   display: flex;
@@ -1424,7 +1434,7 @@ a.nowlive-rowname:hover { text-decoration: underline; }
   align-items: flex-start;   /* 複数タイトルで縦に伸びてもアイコンは上揃え */
   gap: 8px;
   padding: 6px 8px;
-  background: #f6fafd;
+  background: #f4fbfb;
   border-radius: 10px;
   border: 1px solid #eee;
   min-width: 0;
@@ -1449,7 +1459,7 @@ a.nowlive-rowname:hover { text-decoration: underline; }
 .sg-streamer {
   font-size: 14px;
   font-weight: 700;
-  color: #1f7dff;
+  color: #0a7fb0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1475,7 +1485,7 @@ a.nowlive-rowname:hover { text-decoration: underline; }
 /* 2タイトル以上の時だけ行頭に点を付けて区切りを分かりやすく */
 .sg-games:has(.sg-game + .sg-game) .sg-game::before {
   content: "・";
-  color: #9bbbe0;
+  color: #92c0cc;
 }
 
 /* スケジュール表の下：配信日未定の参加者 */
@@ -1484,7 +1494,7 @@ a.nowlive-rowname:hover { text-decoration: underline; }
   margin: 28px auto 4px;
   padding: 0 4px;
   font-size: 15px;
-  color: #1f7dff;
+  color: #0a7fb0;
 }
 .tbd-list {
   display: grid;
@@ -1509,16 +1519,16 @@ a.nowlive-rowname:hover { text-decoration: underline; }
     padding: 9px 4px;
     font-size: 12px;
     font-weight: 700;
-    color: #1f7dff;
-    background: #eaf3ff;
-    border: 1px solid #cfe6ff;
+    color: #0a7fb0;
+    background: #e5f6f7;
+    border: 1px solid #c6ebef;
     border-radius: 9px;
     cursor: pointer;
   }
   .sched-tab[aria-current="true"] {
-    background: #1f7dff;
+    background: #0a7fb0;
     color: #fff;
-    border-color: #1f7dff;
+    border-color: #0a7fb0;
   }
 
   /* ラベル1列＋その日の1列だけ。非表示セルはグリッドから外れて行が畳まれる */
