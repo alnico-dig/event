@@ -461,6 +461,22 @@ a:hover {
   min-height: 1em;
 }
 
+/* ===== PC：固定ナビ＋ヒーロー＋開催日程をファーストビューに収める =====
+   ヒーローの高さ上限 ＝ 画面の高さ − ナビの実高さ（index.html の JS が --nav-h に入れる）− 日程1行ぶん。
+   画像は width:100% のまま上下を均等にトリミングするだけ（縮小で左右に余白は作らない）。
+   日程の上余白・行高を詰めて、画像に回せる高さを増やしている。スマホ・タブレット（≤1024px）は上の共通ルールのまま */
+@media (min-width: 1025px) {
+  :root {
+    --hero-date-space: 49px; /* 上余白8px ＋ 日程の行（27px×1.15≒31px）＋ 画面下端との間10px */
+  }
+  .hero {
+    max-height: calc(100vh - var(--nav-h, 56px) - var(--hero-date-space));
+    max-height: calc(100svh - var(--nav-h, 56px) - var(--hero-date-space));
+  }
+  .hero-info { padding-top: 8px; }
+  .hero-date { line-height: 1.15; }
+}
+
 @media (max-width: 600px) {
   /* スマホも 16:9 のまま（390px幅で約219px＝ほぼ従来の200pxと同じ高さで全体が見える） */
   .hero-info { padding: 10px 14px 30px; }
