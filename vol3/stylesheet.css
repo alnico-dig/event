@@ -334,8 +334,13 @@ a:hover {
   gap: 6px;
 }
 
+/* vol3：ヘッダー画像は上（光の筋）と下（水面の反射）にも見所があるので、16:9 をそのまま見せる。
+   ただし画面より高くはしない（ナビ分を引いた高さまで。ノートPC等の低い画面だけ上下を均等にトリミング） */
 .hero {
-  aspect-ratio: 1672 / 460;
+  width: 100%;   /* 高さが max-height で抑えられた時に、幅まで比率で縮まないよう固定 */
+  aspect-ratio: 1672 / 941;
+  max-height: calc(100vh - 56px);
+  max-height: calc(100svh - 56px);
   overflow: hidden;
   position: relative;
 }
@@ -349,14 +354,18 @@ a:hover {
   filter: brightness(0.92);
 }
 
-.hero::before {
+/* vol2（明るい冬の画像）にあった上端の白フェードは、vol3 の暗い空と光の筋をくすませるので使わない */
+
+/* 下端：水面から下の帯（.hero-info の開始色）へなじませる。反射を消さないよう短め */
+.hero::after {
   content: "";
   position: absolute;
-  top: 0;
   left: 0;
-  width: 100%;
-  height: 40px;
-  background: linear-gradient(to top, rgba(255,255,255,0), #f7f7f7);
+  right: 0;
+  bottom: 0;
+  height: 36px;
+  background: linear-gradient(to bottom, rgba(10, 122, 168, 0), #0a7aa8);
+  pointer-events: none;
 }
 
 .hero-info {
@@ -453,7 +462,7 @@ a:hover {
 }
 
 @media (max-width: 600px) {
-  .hero { aspect-ratio: auto; height: 200px; }
+  /* スマホも 16:9 のまま（390px幅で約219px＝ほぼ従来の200pxと同じ高さで全体が見える） */
   .hero-info { padding: 10px 14px 30px; }
   .hero-info::after { height: 22px; }
   .hero-date { font-size: 21px; }
