@@ -232,11 +232,12 @@ function handleNowLive() {
         // （index に「開催中は参加者へ Raid」と明記しているので、対象が明確な方が良い）。
         // 期間外は絞らず全員返す（本番前テストで #DIGspotlight タグを付けなくても確認できるように）。
         // 表記揺れ対策：大文字小文字は無視（i フラグ）、"DIG spotlight" の空白入りも許容。
+        // 全角（＃ＤＩＧｓｐｏｔｌｉｇｈｔ・全角スペース）は NFKC で半角にしてから判定。
         const filterByTitle = isDuringEvent_();
         live = arr
           .filter(function (s) { return s && s.type === 'live'; })
           .filter(function (s) {
-            return !filterByTitle || /dig\s*spotlight/i.test(String(s.title || ''));
+            return !filterByTitle || /dig\s*spotlight/i.test(String(s.title || '').normalize('NFKC'));
           })
           .map(function (s) {
             const lg = String(s.user_login || '').toLowerCase();
