@@ -182,8 +182,8 @@ function isDuringEvent_() {
 }
 
 // ---- 今 Twitch で配信中の参加者（schedule.html の NowLive パネル用） ----
-// 参加者の TwitchLogin を helix/streams にまとめて問い合わせる（最大100件 = 1リクエスト）。
-// 結果は 5 分キャッシュ。キャッシュ有効中は何人アクセスしても Twitch 呼び出しは 1 回だけ。
+// 参加者の TwitchLogin を helix/streams にまとめて問い合わせる（40人 = 1リクエスト）。
+// 結果は 5 分キャッシュ。キャッシュ有効中は何人アクセスしても Twitch を呼び出さない。
 // App Access Token は Script Properties の TWITCH_CLIENT_SECRET から取得（クライアント非公開）。
 function handleNowLive() {
   const cache = CacheService.getScriptCache();
@@ -212,10 +212,14 @@ function handleNowLive() {
   }
 
   let live = [];
-  if (logins.length) {
+  let failed = false;
+  // UrlFetchApp の URL 長上限（約2KB）を超えないよう 40 人ずつに分けて問い合わせる
+  // （1人最大 37 文字 × 40 ≒ 1.5KB。2026-12-19 に 92 人で上限を超え、NowLive が空になった）
+  const CHUNK = 40;
+  for (let c = 0; c < logins.length; c += CHUNK) {
     try {
       const token = getAppToken();
-      const qs = logins.slice(0, 100)
+      const qs = logins.slice(c, c + CHUNK)
         .map(function (l) { return 'user_login=' + encodeURIComponent(l); })
         .join('&');
       const res = UrlFetchApp.fetch('https://api.twitch.tv/helix/streams?first=100&' + qs, {
@@ -234,7 +238,7 @@ function handleNowLive() {
         // 表記揺れ対策：大文字小文字は無視（i フラグ）、"DIG spotlight" の空白入りも許容。
         // 全角（＃ＤＩＧｓｐｏｔｌｉｇｈｔ・全角スペース）は NFKC で半角にしてから判定。
         const filterByTitle = isDuringEvent_();
-        live = arr
+        const found = arr
           .filter(function (s) { return s && s.type === 'live'; })
           .filter(function (s) {
             return !filterByTitle || /dig\s*spotlight/i.test(String(s.title || '').normalize('NFKC'));
@@ -251,17 +255,22 @@ function handleNowLive() {
               thumb: String(s.thumbnail_url || '').replace('{width}x{height}', '320x180'),
             };
           });
+        live = live.concat(found);
       } else {
+        failed = true;
+        // 失効したトークンを使い続けないよう破棄（次の問い合わせで取り直す）
+        if (res.getResponseCode() === 401) cache.remove('twitch_app_token');
         appendLog_('nowlive', '', 'HTTP ' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 120));
       }
     } catch (err) {
-      // トークン取得失敗・API エラー等 → 空で返す（パネル側は「配信中なし」表示）
+      // トークン取得失敗・API エラー等 → 取れた分だけ返す（1人も取れなければパネル側は「配信中なし」表示）
+      failed = true;
       appendLog_('nowlive', '', 'exception ' + String(err).slice(0, 120));
     }
   }
 
   const out = { live: live };
-  cache.put('now_live', JSON.stringify(out), 300); // 5分
+  cache.put('now_live', JSON.stringify(out), failed ? 60 : 300); // 5分（失敗時は1分で再試行）
   return respond(out);
 }
 
