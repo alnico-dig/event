@@ -478,6 +478,49 @@
     '参加者が配信を始めるとここに表示され、📺 でサムネイル表示、📣 Shoutout ／ 🚀 Raid のコマンドをワンクリックでコピーできます',
     'Participants appear here when they go live — 📺 to preview, copy a 📣 Shoutout / 🚀 Raid command in one click');
 
+  // 配信タイトルから「#DIGspotlight vol.N」の部分だけを省く（スマホで作品名が見切れる対策）。
+  // 位置（先頭・途中・末尾）、括弧の種類、全角半角、大文字小文字、vol 表記の有無の揺れに対応。
+  // 括弧の中身がイベント名だけなら括弧ごと省き、他の文字もあれば括弧は残す。
+  var EVENT_NAME_RE = /#?\s*dig\s*spotlight(?:[\s_.\-・:]*(?:vol(?:ume)?[\s_.\-]*\d+|第\s*\d+\s*回))?/gi;
+  var CUT = '\uE000'; // 省いた位置の目印（タイトルには現れない私用領域の文字）
+  var T_OPEN = '[【\\[［(（「『〈《≪<＜{｛〔]';
+  var T_CLOSE = '[】\\]］)）」』〉》≫>＞}｝〕]';
+  var T_SEP = '[\\s|｜/／・:：、,，]';
+  // ハイフン・波線は「-作品名-」のような飾りを壊さないよう、空白と隣り合う時だけ区切りとみなす
+  var T_LEFT = '(?:' + T_SEP + '|\\s[-–—~～](?=[\\s' + CUT + ']))*';
+  var T_RIGHT = '(?:' + T_SEP + '|[!！]|[-–—~～](?=[\\s' + CUT + ']|$))*';
+  var CUT_BRACKET_RE = new RegExp(T_OPEN + T_LEFT + CUT + T_RIGHT + T_CLOSE, 'g');
+  var CUT_OPEN_RE = new RegExp('(' + T_OPEN + ')' + T_LEFT + CUT + T_RIGHT, 'g');
+  var CUT_CLOSE_RE = new RegExp(T_LEFT + CUT + T_RIGHT + '(' + T_CLOSE + ')', 'g');
+  var CUT_EDGE_RE = new RegExp('^' + T_LEFT + CUT + T_RIGHT + '|' + T_LEFT + CUT + T_RIGHT + '$', 'g');
+  var CUT_MID_RE = new RegExp('(' + T_LEFT + ')' + CUT + '(' + T_RIGHT + ')', 'g');
+  var T_BLANK_RE = new RegExp(T_OPEN + '|' + T_CLOSE + '|' + T_SEP + '|[-–—~～!！#＃]', 'g');
+
+  function shortTitle(raw) {
+    var full = String(raw || '').trim();
+    // 全角英数記号と全角空白を半角にした写しで探す（1文字ずつの置換なので位置は元と一致する）
+    var half = full.replace(/[\uFF01-\uFF5E]/g, function (c) {
+      return String.fromCharCode(c.charCodeAt(0) - 0xFEE0);
+    });
+    var out = '';
+    var pos = 0;
+    half.replace(EVENT_NAME_RE, function (m, at) {
+      out += full.slice(pos, at) + CUT;
+      pos = at + m.length;
+      return m;
+    });
+    if (!pos) return full; // イベント名なし
+    out = (out + full.slice(pos))
+      .replace(CUT_BRACKET_RE, CUT)
+      .replace(CUT_OPEN_RE, '$1')
+      .replace(CUT_CLOSE_RE, '$1')
+      .replace(CUT_EDGE_RE, '')
+      .replace(CUT_MID_RE, function (m, l, r) { return l.trim() ? l : (r.trim() ? r : ' '); })
+      .trim();
+    // 省くと何も残らないなら元のまま出す
+    return out.replace(T_BLANK_RE, '') ? out : full;
+  }
+
   function renderNowLive(live) {
     closePeek();
     nowliveEl.hidden = false;
@@ -509,9 +552,10 @@
       var nameEl = valid
         ? '<a class="nowlive-rowname" href="' + url + '" target="_blank" rel="noopener">' + name + '</a>'
         : '<span class="nowlive-rowname">' + name + '</span>';
-      // 2行目は配信タイトルを素のまま（記号除去はしない＝【】が残る等の事故を避ける）。
+      // 2行目は配信タイトルからイベント名だけ省いたもの（shortTitle）。全文は title 属性で出す。
       // 1行に収めて末尾を「…」にするのは CSS（.nowlive-rowtitle）
-      var title = String(s.title || '').trim();
+      var fullTitle = String(s.title || '').trim();
+      var title = shortTitle(fullTitle);
       // サムネ URL は GAS の thumb を優先。古いキャッシュ等で無い時は helix と同じ形式で組み立てる
       var thumb = THUMB_RE.test(s.thumb || '')
         ? s.thumb
@@ -534,7 +578,7 @@
         img +
         '<span class="nowlive-rowmain">' +
           nameEl +
-          (title ? '<span class="nowlive-rowtitle">' + esc(title) + '</span>' : '') +
+          (title ? '<span class="nowlive-rowtitle" title="' + esc(fullTitle) + '">' + esc(title) + '</span>' : '') +
         '</span>' +
         actions +
       '</div>';
