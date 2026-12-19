@@ -27,6 +27,9 @@
 <!-- 言語のちらつき防止：スタイル適用前に保存済みの言語を反映 -->
 <script>try{var l=localStorage.getItem('digspotlight-lang');if(l==='en')document.documentElement.lang='en';}catch(e){}</script>
 
+<!-- 開催期間の設定（期間中だけ本部ミラー配信ボタンを表示） -->
+<script src="config.js"></script>
+
 <link rel="stylesheet" href="stylesheet.css">
 
 <!-- CSVパーサー（参加者一覧の公開用スプレッドシート） -->
@@ -91,6 +94,10 @@
   </div>
   <div class="hero-organizer">
     <span class="hero-organizer-item"><span class="ja">主催:アルニコ</span><span class="en">Organizer:alnico</span></span><span class="hero-organizer-item"><span class="hero-organizer-sep">Twitch:</span><a href="https://www.twitch.tv/alnico_gamenews" target="_blank" rel="noopener">alnico_GameNews</a></span><span class="hero-organizer-item"><span class="hero-organizer-sep">X:</span><a href="https://x.com/alnico_ow" target="_blank" rel="noopener">@alnico_ow</a></span>
+  </div>
+  <!-- 本部ミラー配信：開催期間中だけ表示（config.js の EVENT_START / EVENT_END） -->
+  <div class="hero-live-row event-live-only">
+    <a href="https://www.twitch.tv/alnico_gamenews" class="hero-cta-live" target="_blank" rel="noopener"><span class="ja">本部ミラー配信を視聴する</span><span class="en">Watch the Official Event Stream</span></a>
   </div>
   <div class="hero-cta-row">
     <a href="register.html" class="hero-cta-primary"><span class="ja">応募する</span><span class="en">Apply</span></a>

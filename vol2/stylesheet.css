@@ -464,6 +464,46 @@ a:hover {
 }
 .hero-cta-secondary:hover { background: rgba(255, 255, 255, 0.18); text-decoration: none; }
 
+/* ===== 本部ミラー配信への導線（開催期間中だけ。config.js が <html class="event-live"> を付ける） ===== */
+html:not(.event-live) .event-live-only { display: none !important; }
+
+/* トップ：期間中の主要CTA。濃色の帯の上で一番目立つよう白地・一回り大きく */
+.hero-live-row { margin-top: 18px; }
+.hero-cta-live {
+  display: inline-block;
+  padding: 14px 34px;
+  border-radius: 999px;
+  background: #fff;
+  color: #223b64;
+  font-weight: 800;
+  font-size: 18px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
+}
+.hero-cta-live:hover { transform: translateY(-1px); background: #eaf3ff; text-decoration: none; }
+.hero-cta-live::before,
+.official-stream-link::before {   /* 再生マーク（絵文字に化けないようCSSで描く） */
+  content: "";
+  display: inline-block;
+  margin-right: 10px;
+  border-left: 0.7em solid #1f7dff;
+  border-top: 0.42em solid transparent;
+  border-bottom: 0.42em solid transparent;
+}
+
+/* スケジュール：「現在配信中！」パネル直下の補助リンク（控えめな枠線ボタン） */
+.official-stream-row { text-align: center; margin: 0 0 20px; }
+.official-stream-link {
+  display: inline-block;
+  padding: 9px 20px;
+  border: 1px solid #1f7dff;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f7dff;
+  font-size: 14px;
+  font-weight: 700;
+}
+.official-stream-link:hover { background: #eaf3ff; text-decoration: none; }
+
 .hero-count {
   margin-top: 14px;
   font-size: 13px;
@@ -493,6 +533,7 @@ a:hover {
   .hero-tagline { font-size: 14px; }
   .hero-organizer { font-size: 12px; }
   .hero-cta-primary, .hero-cta-secondary { padding: 9px 20px; font-size: 14px; }
+  .hero-cta-live { padding: 12px 22px; font-size: 16px; }
 }
 
 .section-title {

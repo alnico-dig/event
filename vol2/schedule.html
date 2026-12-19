@@ -11,6 +11,9 @@
 <!-- 言語のちらつき防止：スタイル適用前に保存済みの言語を反映（index.html と共有） -->
 <script>try{var l=localStorage.getItem('digspotlight-lang');if(l==='en')document.documentElement.lang='en';}catch(e){}</script>
 
+<!-- 開催期間の設定（期間中だけ本部ミラー配信ボタンを表示） -->
+<script src="config.js"></script>
+
 <link rel="stylesheet" href="stylesheet.css">
 <!-- スケジュールグリッドを公開用スプレッドシートのCSVから読むためのパーサー（PUBLIC_SHEET_ID未設定時は未使用） -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
@@ -65,6 +68,11 @@
     <div class="nowlive-scroll"><div class="nowlive-list" id="nowlive-list"><!-- JS生成 --></div></div>
     <div class="nowlive-fade" id="nowlive-fade" hidden></div>
   </div>
+</div>
+
+<!-- 本部ミラー配信：開催期間中だけ表示（config.js）。上のパネルは取得失敗時に丸ごと隠れるので、その外に置く -->
+<div class="official-stream-row event-live-only">
+  <a href="https://www.twitch.tv/alnico_gamenews" class="official-stream-link" target="_blank" rel="noopener"><span class="ja">本部ミラー配信を視聴する</span><span class="en">Watch the Official Event Stream</span></a>
 </div>
 
 <div id="schedule-loading" class="list-loading">Loading…</div>
